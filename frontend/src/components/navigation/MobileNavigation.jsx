@@ -3,7 +3,6 @@ import {
   X, 
   ChevronDown, 
   ChevronRight, 
-  Sparkles, 
   ArrowRight,
   Bot, 
   Code2, 

@@ -135,19 +135,20 @@ export default function CoursesSection() {
           {visibleCourses.map((course) => {
             const Icon = course.icon;
             const s = themeStyles[course.theme];
+            const joinHref = `/contact?course=${encodeURIComponent(course.title)}`;
             return (
-              <a
+              <article
                 key={course.id}
-                href={course.href}
                 className={`group relative flex flex-col rounded-2xl bg-gradient-to-br ${s.cardBg} border border-slate-200/80 dark:border-slate-800 ${s.hoverBorder} hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden`}
               >
                 <div className={`relative z-20 h-1 w-full bg-gradient-to-r ${s.bar}`} />
 
-                <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+                <a href={course.href} className="relative block h-44 w-full overflow-hidden bg-slate-900">
                   <img
                     src={course.image}
                     alt={course.title}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div
@@ -159,25 +160,39 @@ export default function CoursesSection() {
                   >
                     <Icon className="w-5 h-5 text-white" />
                   </div>
-                </div>
+                </a>
 
                 <div className="p-5 flex-1 flex flex-col">
                   <span className={`text-[11px] font-bold uppercase tracking-wider mb-1 ${s.category}`}>
                     {course.category}
                   </span>
                   <h3 className="text-lg font-extrabold text-[#101827] dark:text-white mb-2 leading-snug">
-                    {course.title}
+                    <a href={course.href} className="hover:text-[#F97316] transition-colors">
+                      {course.title}
+                    </a>
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed flex-1 mb-4">
                     {course.description}
                   </p>
 
-                  <div className={`inline-flex items-center gap-1.5 text-xs font-bold ${s.link}`}>
-                    <span>Explore Course</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3">
+                    <a
+                      href={course.href}
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold ${s.link} hover:opacity-85 transition-opacity`}
+                    >
+                      <span>Explore Course</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </a>
+
+                    <a
+                      href={joinHref}
+                      className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold shadow-xs transition-colors whitespace-nowrap"
+                    >
+                      Join Now
+                    </a>
                   </div>
                 </div>
-              </a>
+              </article>
             );
           })}
         </div>

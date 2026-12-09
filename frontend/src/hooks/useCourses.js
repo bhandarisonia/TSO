@@ -27,6 +27,11 @@ function normalizeCourse(course) {
     href: `/courses/${course.slug}`,
     image,
     menuGroup: inferMenuGroup(course),
+    tag: course.tag || localFallback.tag || course.category || 'TSO Program',
+    tagline: course.tagline || localFallback.tagline || course.description || '',
+    overview: course.overview || localFallback.overview || course.description || '',
+    duration: course.duration || localFallback.duration || 'Flexible Batches',
+    level: course.level || localFallback.level || 'Beginner to Advanced',
     highlights:
       Array.isArray(course.highlights) && course.highlights.length > 0
         ? course.highlights
@@ -39,10 +44,18 @@ function normalizeCourse(course) {
       Array.isArray(course.curriculum) && course.curriculum.length > 0
         ? course.curriculum
         : localFallback.curriculum || [],
+    whoIsThisFor:
+      Array.isArray(course.whoIsThisFor) && course.whoIsThisFor.length > 0
+        ? course.whoIsThisFor
+        : localFallback.whoIsThisFor || [],
     careerOutcomes:
       Array.isArray(course.careerOutcomes) && course.careerOutcomes.length > 0
         ? course.careerOutcomes
         : localFallback.careerOutcomes || [],
+    faqs:
+      Array.isArray(course.faqs) && course.faqs.length > 0
+        ? course.faqs
+        : localFallback.faqs || [],
   };
 }
 
@@ -71,18 +84,28 @@ export async function refreshCourses() {
 
 export function useCourses() {
   const [courses, setCourses] = useState(cachedCourses);
+  const [loading, setLoading] = useState(!hasFetched);
 
   useEffect(() => {
-    listeners.add(setCourses);
+    let active = true;
+    const listener = (nextCourses) => {
+      setCourses(nextCourses);
+      setLoading(false);
+    };
+    listeners.add(listener);
     if (!hasFetched) {
       if (!fetchPromise) {
         fetchPromise = refreshCourses().finally(() => {
           fetchPromise = null;
         });
       }
+      fetchPromise.finally(() => {
+        if (active) setLoading(false);
+      });
     }
     return () => {
-      listeners.delete(setCourses);
+      active = false;
+      listeners.delete(listener);
     };
   }, []);
 
@@ -102,5 +125,5 @@ export function useCourses() {
     [courses]
   );
 
-  return { courses, menuCategories, refreshCourses };
+  return { courses, menuCategories, loading, refreshCourses };
 }

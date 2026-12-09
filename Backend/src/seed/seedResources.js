@@ -18,6 +18,24 @@ fs.mkdirSync(filesDir, { recursive: true });
 /**
  * Create a clean, valid single/multi-line PDF file locally so downloads work out of the box.
  */
+function wrapPdfLine(text, maxChars = 84) {
+  const words = String(text || '').split(/\s+/);
+  const out = [];
+  let current = '';
+  for (const w of words) {
+    if (!current) {
+      current = w;
+    } else if (current.length + 1 + w.length <= maxChars) {
+      current += ` ${w}`;
+    } else {
+      out.push(current);
+      current = w;
+    }
+  }
+  if (current) out.push(current);
+  return out.length ? out : [''];
+}
+
 function buildSimplePdfBuffer(title, lines) {
   const safe = (str) =>
     String(str)
@@ -26,20 +44,46 @@ function buildSimplePdfBuffer(title, lines) {
       .replace(/\(/g, '\\(')
       .replace(/\)/g, '\\)');
 
+  const expanded = [];
+  for (const raw of lines) {
+    const str = String(raw || '');
+    if (str.startsWith('## ')) {
+      expanded.push({ type: 'heading', text: str.slice(3).trim() });
+    } else if (!str.trim()) {
+      expanded.push({ type: 'spacer', text: '' });
+    } else {
+      for (const wrapped of wrapPdfLine(str, 84)) {
+        expanded.push({ type: 'body', text: wrapped });
+      }
+    }
+  }
+
   const streamLines = [
     'BT',
-    '/F1 18 Tf',
-    '50 760 Td',
+    '/F2 18 Tf',
+    '48 756 Td',
     `(${safe(title)}) Tj`,
-    '/F1 11 Tf',
-    '0 -26 Td',
-    `(Talent Shaper's Orbit - Educational Resource) Tj`,
-    '0 -24 Td',
+    '/F1 10 Tf',
+    '0 -20 Td',
+    `(Talent Shaper's Orbit | Practical Skill Guide | talentshapersorbit.com) Tj`,
+    '0 -18 Td',
+    `(______________________________________________________________________________________) Tj`,
+    '0 -16 Td',
   ];
 
-  for (const line of lines.slice(0, 32)) {
-    streamLines.push(`(${safe(line)}) Tj`);
-    streamLines.push('0 -18 Td');
+  for (const item of expanded.slice(0, 42)) {
+    if (item.type === 'spacer') {
+      streamLines.push('0 -8 Td');
+    } else if (item.type === 'heading') {
+      streamLines.push('0 -6 Td');
+      streamLines.push('/F2 12 Tf');
+      streamLines.push(`(${safe(item.text)}) Tj`);
+      streamLines.push('0 -15 Td');
+    } else {
+      streamLines.push('/F1 10 Tf');
+      streamLines.push(`(${safe(item.text)}) Tj`);
+      streamLines.push('0 -14 Td');
+    }
   }
   streamLines.push('ET');
 
@@ -48,9 +92,10 @@ function buildSimplePdfBuffer(title, lines) {
   const objects = [
     '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
     '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
-    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
     `4 0 obj\n<< /Length ${Buffer.byteLength(streamContent, 'utf8')} >>\nstream\n${streamContent}\nendstream\nendobj\n`,
     '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
   ];
 
   let pdf = '%PDF-1.4\n';
@@ -175,51 +220,110 @@ function buildSeedData() {
   });
 
   const guideAiPdf = writePdfAsset('ai-tools-beginner-guide.pdf', 'AI Tools Beginner Guide', [
-    '1. Understanding Large Language Models and Image Generators',
-    '2. Core Prompt Framework: Role + Context + Task + Format',
-    '3. Everyday Workflows: Summarization, Drafting, Brainstorming',
-    '4. Verification Habit: Always check facts, citations, and code output',
-    '5. Data Privacy: Never paste confidential passwords or private client data',
-    '6. Next Step: Practice with 3 real tasks per day for 14 days',
+    '## 1. Understanding Modern AI Tools',
+    '- Large Language Models (ChatGPT, Claude, Gemini): Generate text, summaries, plans, and code.',
+    '- Image & Design AI (Midjourney, Canva Magic): Create visual concepts, posters, and thumbnails.',
+    '- Research Assistants (Perplexity): Find cited answers faster with source verification.',
+    '## 2. The 4-Part Prompt Framework (R-C-T-F)',
+    '- Role: Tell AI who to act as (e.g., "Act as a senior digital marketing trainer").',
+    '- Context: Share background, audience, and constraints.',
+    '- Task: State the exact output you need (e.g., "Create a 5-day Instagram content plan").',
+    '- Format: Specify structure (bullet list, table, 150 words, JSON, or email draft).',
+    '## 3. Practical Everyday Workflows',
+    '- Study Notes: Paste lecture notes and ask for 5 key takeaways + 5 quiz questions.',
+    '- Office Emails: Draft polite client follow-ups, meeting recaps, and proposals in seconds.',
+    '- Excel & Data: Describe the calculation you need and ask AI for the exact Excel formula.',
+    '## 4. Verification & Data Privacy Rules',
+    '- Always fact-check numbers, dates, legal claims, and code output before using them.',
+    '- Never paste passwords, OTPs, bank details, or confidential client files into public AI chats.',
+    '## 5. 14-Day Practice Challenge',
+    '- Use AI for 3 real tasks daily: 1 writing task, 1 learning/research task, and 1 workflow.',
   ]);
   const guideMarketingPdf = writePdfAsset(
     'digital-marketing-fundamentals.pdf',
     'Digital Marketing Fundamentals',
     [
-      '1. The Digital Funnel: Awareness, Consideration, Conversion, Retention',
-      '2. Search Engine Optimization (SEO): Keywords, On-Page, Technical Basics',
-      '3. Content Strategy: Educational posts, short-form video, and newsletters',
-      '4. Paid Media Overview: Google Search Intent vs Meta Interest Targeting',
-      '5. Core Metrics: CTR, CPC, Conversion Rate, Bounce Rate, ROAS',
+      '## 1. The 4-Stage Digital Growth Funnel',
+      '- Awareness: Reach new audiences via SEO blog posts, Reels/Shorts, and display ads.',
+      '- Consideration: Build trust with case studies, lead magnets, webinars, and email guides.',
+      '- Conversion: Turn visitors into leads or buyers with clear landing pages and strong CTAs.',
+      '- Retention: Keep customers engaged via WhatsApp updates, newsletters, and referral offers.',
+      '## 2. Search Engine Optimization (SEO) Basics',
+      '- Keyword Intent: Target what users actually search (informational vs high-intent buyer terms).',
+      '- On-Page SEO: Optimize Title Tag, H1, meta description, image alt text, and internal links.',
+      '- Technical SEO: Fast page load speed, mobile responsiveness, HTTPS, and clean URLs.',
+      '## 3. Paid Media (Google Ads & Meta Ads)',
+      '- Google Search Ads capture existing demand from people actively searching for a solution.',
+      '- Meta (Instagram/Facebook) Ads create demand using interests, lookalikes, and video hooks.',
+      '## 4. Core Metrics Every Marketer Tracks',
+      '- CTR (Click-Through Rate): Clicks / Impressions x 100 (measures ad/headline appeal).',
+      '- CPC (Cost Per Click) & CPL (Cost Per Lead): Tracks acquisition efficiency.',
+      '- Conversion Rate & ROAS: Measures how effectively traffic turns into real revenue.',
     ]
   );
   const guideHtmlCssPdf = writePdfAsset('html-css-beginner-guide.pdf', 'HTML & CSS Beginner Guide', [
-    '1. Semantic HTML5 Elements: header, nav, main, section, article, footer',
-    '2. Accessibility Essentials: alt attributes, label elements, heading order',
-    '3. CSS Box Model: content, padding, border, margin',
-    '4. Flexbox & CSS Grid quick reference patterns',
-    '5. Mobile-first breakpoints and responsive typography',
+    '## 1. Semantic HTML5 Structure',
+    '- Use <header>, <nav>, <main>, <section>, <article>, and <footer> instead of only <div>.',
+    '- Keep one clear <h1> per page, followed by <h2> and <h3> in logical order.',
+    '## 2. Accessibility & SEO Essentials',
+    '- Always add meaningful alt="..." text on images and <label> tags on form inputs.',
+    '- Use <button> for actions and <a href="..."> for navigation links.',
+    '## 3. The CSS Box Model',
+    '- Every element has: Content -> Padding -> Border -> Margin.',
+    '- Use box-sizing: border-box so padding and borders stay inside the declared width.',
+    '## 4. Modern Layout: Flexbox vs CSS Grid',
+    '- Flexbox (display: flex): Best for 1-dimensional rows or columns (navbars, button groups).',
+    '- CSS Grid (display: grid): Best for 2-dimensional card grids and responsive page layouts.',
+    '## 5. Responsive Design Best Practices',
+    '- Design mobile-first, then layer breakpoints (sm: 640px, md: 768px, lg: 1024px, xl: 1280px).',
+    '- Use clamp() for fluid typography and relative units (rem, %, vw) instead of fixed pixels.',
   ]);
   const guideComputerPdf = writePdfAsset('computer-basics-guide.pdf', 'Computer Basics Guide', [
-    '1. File & Folder Organization best practices in Windows',
-    '2. Essential Keyboard Shortcuts: Ctrl+C, Ctrl+V, Ctrl+Z, Ctrl+S, Alt+Tab',
-    '3. Microsoft Word formatting and PDF export workflow',
-    '4. Microsoft Excel basic formulas: SUM, AVERAGE, COUNT, IF',
-    '5. Safe browsing, strong passwords, and recognizing phishing emails',
+    '## 1. Smart File & Folder Organization',
+    '- Keep separate folders for Documents, Projects, Invoices, and Downloads.',
+    '- Use clear file names with dates (e.g., 2026-12-Resume-Updated.pdf) instead of "final2.pdf".',
+    '## 2. Must-Know Windows Keyboard Shortcuts',
+    '- Ctrl + C (Copy) | Ctrl + X (Cut) | Ctrl + V (Paste) | Ctrl + Z (Undo) | Ctrl + S (Save)',
+    '- Alt + Tab (Switch apps) | Win + D (Show Desktop) | Win + Shift + S (Screenshot)',
+    '## 3. Microsoft Word & Excel Essentials',
+    '- Word: Use Heading Styles, 1-inch margins, consistent fonts, and Export as PDF for sharing.',
+    '- Excel: Master =SUM(), =AVERAGE(), =COUNT(), =IF(), and basic data sorting/filtering.',
+    '## 4. Internet, Email & Cloud Productivity',
+    '- Write clear email subjects, use CC/BCC properly, and organize files in Google Drive/OneDrive.',
+    '## 5. Digital Safety & Cyber Hygiene',
+    '- Use strong unique passwords, enable 2-step verification, and never click unknown OTP links.',
   ]);
   const guideEnglishPdf = writePdfAsset('english-grammar-practice.pdf', 'English Grammar Practice', [
-    '1. Core Tenses Review: Simple Present, Past, Future & Present Perfect',
-    '2. Subject-Verb Agreement common workplace mistakes',
-    '3. Prepositions of Time and Place: in, on, at',
-    '4. Polite Professional Email Phrases',
-    '5. Daily 10-minute speaking and self-recording routine',
+    '## 1. Core Tenses Quick Reference',
+    '- Simple Present (Habits/Facts): "She manages client calls every morning."',
+    '- Simple Past (Completed): "We launched the new campaign yesterday."',
+    '- Present Perfect (Past linked to now): "I have completed the project report."',
+    '## 2. Common Workplace Mistakes to Fix',
+    '- Incorrect: "I am having two years experience." -> Correct: "I have two years of experience."',
+    '- Incorrect: "Please revert back." -> Correct: "Please reply / get back to me."',
+    '- Incorrect: "Each of the students are..." -> Correct: "Each of the students is..."',
+    '## 3. Prepositions of Time & Place (in / on / at)',
+    '- AT: exact times & specific points (at 10:30 AM, at the office, at the entrance).',
+    '- ON: days, dates & surfaces (on Monday, on Dec 4, on the desk).',
+    '- IN: months, years, cities & enclosed spaces (in December, in 2026, in Greater Noida).',
+    '## 4. Daily 15-Minute Fluency Routine',
+    '- Read 1 short article aloud (5 mins), speak on a topic for 2 mins, and review 5 new phrases.',
   ]);
   const guideInterviewPdf = writePdfAsset('interview-preparation-guide.pdf', 'Interview Preparation Guide', [
-    '1. Structuring "Tell Me About Yourself" (Present - Past - Future)',
-    '2. Answering Behavioral Questions with the STAR Method',
-    '3. Researching the Company & Role Before Your Call',
-    '4. Smart Questions to Ask Your Interviewer',
-    '5. Post-Interview Follow-Up Checklist',
+    '## 1. Answering "Tell Me About Yourself"',
+    '- Present: Who you are now and your core skills/training.',
+    '- Past: Key projects, internships, or achievements that prove your skills.',
+    '- Future: Why you are excited about this specific company and role.',
+    '## 2. Behavioral Questions (The STAR Method)',
+    '- S (Situation): Briefly set the context.',
+    '- T (Task): Explain your responsibility.',
+    '- A (Action): Describe the exact steps YOU took.',
+    '- R (Result): Share the measurable outcome or what you learned.',
+    '## 3. Smart Questions to Ask the Interviewer',
+    '- "What does success look like in the first 90 days for this role?"',
+    '- "What tools and workflows does the team currently use?"',
+    '## 4. Pre & Post-Interview Checklist',
+    '- Test your camera/mic 15 mins early, keep your resume handy, and send a thank-you email.',
   ]);
 
   const practiceExcel = writeTextAsset(

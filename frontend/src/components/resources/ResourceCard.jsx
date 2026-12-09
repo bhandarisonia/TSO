@@ -14,6 +14,77 @@ import {
 } from 'lucide-react';
 import { resolveAssetUrl } from '../../services/api';
 import { formatResourceDate, getResourceDetailHref } from '../../data/resourcesConfig';
+import { courseImagesBySlug } from '../../data/courseImages';
+import aiWorkflowsImg from '../../assets/resources/ai-workflows.webp';
+import modernAiWorkImg from '../../assets/resources/modern-ai-work.webp';
+import webCssDesignImg from '../../assets/resources/web-css-design.webp';
+import videoEditingImg from '../../assets/resources/video-editing.webp';
+
+const RESOURCE_IMAGE_POOL = [
+  aiWorkflowsImg,
+  modernAiWorkImg,
+  webCssDesignImg,
+  videoEditingImg,
+  courseImagesBySlug['software-development'],
+  courseImagesBySlug['digital-marketing'],
+  courseImagesBySlug['graphic-video-design'],
+  courseImagesBySlug['basic-computer'],
+  courseImagesBySlug['english-language'],
+  courseImagesBySlug['french-language'],
+  courseImagesBySlug['german-language'],
+];
+
+function hashSlug(str = '') {
+  let hash = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+function getFallbackResourceImage(resource) {
+  const slug = String(resource?.slug || '').toLowerCase();
+  const text = `${slug} ${resource?.category || ''} ${resource?.title || ''}`.toLowerCase();
+
+  if (slug.includes('structured-context') || text.includes('workflow') || text.includes('context')) {
+    return aiWorkflowsImg;
+  }
+  if (slug.includes('ai-tools-changing-work') || text.includes('changing the way we work')) {
+    return modernAiWorkImg;
+  }
+  if (
+    resource?.resourceType === 'ai-tool' ||
+    text.includes('chatgpt') ||
+    text.includes('prompt')
+  ) {
+    return courseImagesBySlug['ai-tools'];
+  }
+  if (
+    text.includes('css') ||
+    text.includes('responsive') ||
+    text.includes('html') ||
+    /\bui\b/.test(text)
+  ) {
+    return webCssDesignImg;
+  }
+  if (text.includes('market') || text.includes('seo') || text.includes('ads') || text.includes('growth')) {
+    return courseImagesBySlug['digital-marketing'];
+  }
+  if (text.includes('video') || text.includes('premiere') || text.includes('pacing') || text.includes('motion')) {
+    return videoEditingImg;
+  }
+  if (text.includes('design') || text.includes('graphic') || text.includes('figma')) {
+    return courseImagesBySlug['graphic-video-design'];
+  }
+  if (text.includes('english')) return courseImagesBySlug['english-language'];
+  if (text.includes('french')) return courseImagesBySlug['french-language'];
+  if (text.includes('german')) return courseImagesBySlug['german-language'];
+  if (text.includes('computer') || text.includes('excel') || text.includes('office')) {
+    return courseImagesBySlug['basic-computer'];
+  }
+
+  return RESOURCE_IMAGE_POOL[hashSlug(slug || text) % RESOURCE_IMAGE_POOL.length];
+}
 
 function TypePlaceholder({ resourceType, category }) {
   return (
@@ -33,7 +104,12 @@ function TypePlaceholder({ resourceType, category }) {
 
 export default function ResourceCard({ resource }) {
   const detailHref = getResourceDetailHref(resource);
-  const imageSrc = resolveAssetUrl(resource.featuredImage || resource.thumbnail);
+  const rawImage = resource.featuredImage || resource.thumbnail;
+  const isCustomImage =
+    Boolean(rawImage) &&
+    !rawImage.startsWith('/uploads/images/') &&
+    !rawImage.toLowerCase().endsWith('.svg');
+  const imageSrc = isCustomImage ? resolveAssetUrl(rawImage) : getFallbackResourceImage(resource);
   const logoSrc = resolveAssetUrl(resource.logoUrl);
   const fileHref = resolveAssetUrl(resource.fileUrl);
   const dateStr = formatResourceDate(resource.publishedAt || resource.createdAt);
@@ -41,18 +117,44 @@ export default function ResourceCard({ resource }) {
   // ── AI Tool Card Layout ──
   if (resource.resourceType === 'ai-tool') {
     return (
-      <article className="group flex flex-col bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 hover:border-[#FF6B1A]/50 shadow-sm hover:shadow-lg transition-all duration-200 p-6">
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <article className="group flex flex-col bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 hover:border-[#FF6B1A]/50 shadow-sm hover:shadow-lg transition-all duration-200 overflow-hidden">
+        <a href={detailHref} className="relative block h-44 overflow-hidden bg-slate-100 dark:bg-slate-900">
+          {imageSrc ? (
+            <img
+              src={imageSrc}
+              alt={resource.title}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+            />
+          ) : (
+            <TypePlaceholder resourceType={resource.resourceType} category={resource.category} />
+          )}
+
+          <div className="absolute top-3 left-3 flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 dark:bg-[#101827]/90 text-[#101827] dark:text-white shadow-sm">
+              {resource.category}
+            </span>
+            {resource.isSample && (
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shadow-sm">
+                Sample
+              </span>
+            )}
+          </div>
+        </a>
+
+        <div className="p-6 flex-1 flex flex-col">
+          <div className="flex items-center gap-3 min-w-0 mb-3">
             {logoSrc ? (
               <img
                 src={logoSrc}
                 alt={`${resource.title} logo`}
                 loading="lazy"
-                className="w-11 h-11 rounded-xl object-contain bg-slate-50 dark:bg-slate-800 p-1.5 border border-slate-200 dark:border-slate-700 flex-shrink-0"
+                decoding="async"
+                className="w-10 h-10 rounded-xl object-contain bg-slate-50 dark:bg-slate-800 p-1.5 border border-slate-200 dark:border-slate-700 flex-shrink-0"
               />
             ) : (
-              <div className="w-11 h-11 rounded-xl bg-[#14B8A6]/10 dark:bg-[#14B8A6]/15 text-[#14B8A6] flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#14B8A6]/10 dark:bg-[#14B8A6]/15 text-[#14B8A6] flex items-center justify-center flex-shrink-0">
                 <Bot className="w-5 h-5" />
               </div>
             )}
@@ -66,45 +168,39 @@ export default function ResourceCard({ resource }) {
             </div>
           </div>
 
-          {resource.isSample && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 flex-shrink-0">
-              Sample
-            </span>
+          <p className="text-sm text-[#263244] dark:text-slate-300 leading-relaxed flex-1">
+            {resource.description}
+          </p>
+
+          {resource.pricingType && (
+            <div className="mt-4">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-[#263244] dark:text-slate-300">
+                {resource.pricingType}
+              </span>
+            </div>
           )}
-        </div>
 
-        <p className="text-sm text-[#263244] dark:text-slate-300 leading-relaxed flex-1">
-          {resource.description}
-        </p>
-
-        {resource.pricingType && (
-          <div className="mt-4">
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-[#263244] dark:text-slate-300">
-              {resource.pricingType}
-            </span>
-          </div>
-        )}
-
-        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-3">
-          <a
-            href={detailHref}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#101827] dark:text-slate-200 hover:text-[#FF6B1A] transition-colors"
-          >
-            <span>Tool Details</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </a>
-
-          {resource.externalUrl && (
+          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-3">
             <a
-              href={resource.externalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#FF6B1A] hover:bg-[#e55a0e] text-white text-xs font-bold transition-colors"
+              href={detailHref}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#101827] dark:text-slate-200 hover:text-[#FF6B1A] transition-colors"
             >
-              <span>Official Site</span>
-              <ExternalLink className="w-3 h-3" />
+              <span>Tool Details</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </a>
-          )}
+
+            {resource.externalUrl && (
+              <a
+                href={resource.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#FF6B1A] hover:bg-[#e55a0e] text-white text-xs font-bold transition-colors"
+              >
+                <span>Official Site</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </div>
         </div>
       </article>
     );
@@ -116,11 +212,12 @@ export default function ResourceCard({ resource }) {
     return (
       <article className="group flex flex-col bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 hover:border-[#FF6B1A]/50 shadow-sm hover:shadow-lg transition-all duration-200 overflow-hidden">
         {imageSrc && (
-          <a href={detailHref} className="block h-40 overflow-hidden bg-slate-100 dark:bg-slate-900">
+          <a href={detailHref} className="block h-44 overflow-hidden bg-slate-100 dark:bg-slate-900">
             <img
               src={imageSrc}
               alt={resource.title}
               loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
             />
           </a>
@@ -208,6 +305,7 @@ export default function ResourceCard({ resource }) {
             src={imageSrc}
             alt={resource.title}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
           />
         ) : (

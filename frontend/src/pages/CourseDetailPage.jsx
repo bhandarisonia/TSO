@@ -26,7 +26,7 @@ import { courseIconMap, courseThemeStyles } from './courseHelpers';
 import { leadsApi } from '../services/api';
 
 export default function CourseDetailPage({ slug }) {
-  const { courses } = useCourses();
+  const { courses, loading } = useCourses();
   const course = courses.find((c) => c.slug === slug) || getCourseBySlug(slug);
 
   const seo = useMemo(() => getCourseSeo(slug, course), [slug, course]);
@@ -50,6 +50,14 @@ export default function CourseDetailPage({ slug }) {
     mode: 'Live Online',
   });
   const [submitted, setSubmitted] = useState(false);
+
+  if (loading && !course) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center bg-[#F5F7FA] dark:bg-[#0B1221] px-4 py-16">
+        <div className="w-8 h-8 rounded-full border-2 border-[#14B8A6] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   if (!course) {
     return (
@@ -78,6 +86,12 @@ export default function CourseDetailPage({ slug }) {
 
   const Icon = courseIconMap[course.icon] || Code2;
   const style = courseThemeStyles[course.theme] || courseThemeStyles.teal;
+  const highlights = Array.isArray(course.highlights) ? course.highlights : [];
+  const tools = Array.isArray(course.tools) ? course.tools : [];
+  const curriculum = Array.isArray(course.curriculum) ? course.curriculum : [];
+  const whoIsThisFor = Array.isArray(course.whoIsThisFor) ? course.whoIsThisFor : [];
+  const careerOutcomes = Array.isArray(course.careerOutcomes) ? course.careerOutcomes : [];
+  const faqs = Array.isArray(course.faqs) ? course.faqs : [];
 
   const relatedCourses = courses
     .filter((c) => c.slug !== course.slug && c.slug !== 'language')
@@ -200,6 +214,9 @@ export default function CourseDetailPage({ slug }) {
                   <img
                     src={course.image}
                     alt={`${seo.focusKeyword} — ${course.title} at Talent Shaper's Orbit`}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -224,199 +241,219 @@ export default function CourseDetailPage({ slug }) {
               </p>
 
               {/* What You'll Learn */}
-              <h3 className="mt-7 text-lg font-bold text-[#101827] dark:text-white">
-                What You&apos;ll Learn
-              </h3>
-              <ul className="mt-4 grid grid-cols-1 gap-3">
-                {course.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-[#14B8A6] flex-shrink-0 mt-0.5" />
-                    <span className="text-sm sm:text-base text-[#263244] dark:text-slate-200">
-                      {item}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              {highlights.length > 0 && (
+                <>
+                  <h3 className="mt-7 text-lg font-bold text-[#101827] dark:text-white">
+                    What You&apos;ll Learn
+                  </h3>
+                  <ul className="mt-4 grid grid-cols-1 gap-3">
+                    {highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-3">
+                        <CheckCircle2 className="w-5 h-5 text-[#14B8A6] flex-shrink-0 mt-0.5" />
+                        <span className="text-sm sm:text-base text-[#263244] dark:text-slate-200">
+                          {item}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
 
               {/* Tools Covered */}
-              <h3 className="mt-7 text-lg font-bold text-[#101827] dark:text-white">
-                Tools &amp; Skills Covered
-              </h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {course.tools.map((tool) => (
-                  <span
-                    key={tool}
-                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 text-xs sm:text-sm font-semibold text-[#101827] dark:text-slate-200"
-                  >
-                    {tool}
-                  </span>
-                ))}
-              </div>
+              {tools.length > 0 && (
+                <>
+                  <h3 className="mt-7 text-lg font-bold text-[#101827] dark:text-white">
+                    Tools &amp; Skills Covered
+                  </h3>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {tools.map((tool) => (
+                      <span
+                        key={tool}
+                        className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700 text-xs sm:text-sm font-semibold text-[#101827] dark:text-slate-200"
+                      >
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Curriculum Accordion */}
-            <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#101827] dark:text-white">
-                    Structured Curriculum
-                  </h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                    Step-by-step modules with practical assignments and projects
-                  </p>
+            {curriculum.length > 0 && (
+              <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#101827] dark:text-white">
+                      Structured Curriculum
+                    </h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                      Step-by-step modules with practical assignments and projects
+                    </p>
+                  </div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#14B8A6]">
+                    {curriculum.length} Modules
+                  </span>
                 </div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#14B8A6]">
-                  {course.curriculum.length} Modules
-                </span>
-              </div>
 
-              <div className="space-y-3">
-                {course.curriculum.map((mod, idx) => {
-                  const isOpen = openModules.includes(idx);
-                  return (
-                    <div
-                      key={mod.module}
-                      className="rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden bg-slate-50/50 dark:bg-[#0F172A]/60"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleModule(idx)}
-                        aria-expanded={isOpen}
-                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                <div className="space-y-3">
+                  {curriculum.map((mod, idx) => {
+                    const isOpen = openModules.includes(idx);
+                    return (
+                      <div
+                        key={mod.module || idx}
+                        className="rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden bg-slate-50/50 dark:bg-[#0F172A]/60"
                       >
-                        <div className="flex items-start sm:items-center gap-3 min-w-0">
-                          <span className="px-2.5 py-1 rounded-lg bg-[#14B8A6]/15 text-[#0D9488] dark:text-[#14B8A6] text-xs font-bold flex-shrink-0">
-                            {mod.module}
-                          </span>
-                          <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white leading-snug">
-                            {mod.title}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3 flex-shrink-0">
-                          <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400">
-                            {mod.duration}
+                        <button
+                          type="button"
+                          onClick={() => toggleModule(idx)}
+                          aria-expanded={isOpen}
+                          className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-start sm:items-center gap-3 min-w-0">
+                            <span className="px-2.5 py-1 rounded-lg bg-[#14B8A6]/15 text-[#0D9488] dark:text-[#14B8A6] text-xs font-bold flex-shrink-0">
+                              {mod.module}
+                            </span>
+                            <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white leading-snug">
+                              {mod.title}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 flex-shrink-0">
+                            <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400">
+                              {mod.duration}
+                            </span>
+                            <ChevronDown
+                              className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                                isOpen ? 'rotate-180 text-[#14B8A6]' : ''
+                              }`}
+                            />
+                          </div>
+                        </button>
+
+                        {isOpen && (
+                          <div className="px-5 pb-5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 bg-white dark:bg-[#151F32]">
+                            <ul className="mt-3 space-y-2">
+                              {(mod.topics || []).map((topic) => (
+                                <li
+                                  key={topic}
+                                  className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#14B8A6] mt-2 flex-shrink-0" />
+                                  <span>{topic}</span>
+                                </li>
+                              ))}
+                            </ul>
+                            {mod.project && (
+                              <div className="mt-4 inline-flex items-start gap-2 px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-[#F97316]/10 border border-orange-200/70 dark:border-[#F97316]/25 text-xs font-semibold text-[#EA580C] dark:text-[#F97316] max-w-full">
+                                <Sparkles className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                                <span>Hands-on Project: {mod.project}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Who Is This For & Career Outcomes */}
+            {(whoIsThisFor.length > 0 || careerOutcomes.length > 0) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {whoIsThisFor.length > 0 && (
+                  <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 shadow-sm">
+                    <div className="flex items-center gap-2.5 mb-4">
+                      <div className="p-2 rounded-lg bg-teal-50 dark:bg-[#14B8A6]/15 text-[#14B8A6]">
+                        <Users className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-lg font-extrabold text-[#101827] dark:text-white">
+                        Who Is This For?
+                      </h3>
+                    </div>
+                    <ul className="space-y-3">
+                      {whoIsThisFor.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
+                        >
+                          <CheckCircle2 className="w-4 h-4 text-[#14B8A6] flex-shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {careerOutcomes.length > 0 && (
+                  <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 shadow-sm">
+                    <div className="flex items-center gap-2.5 mb-4">
+                      <div className="p-2 rounded-lg bg-orange-50 dark:bg-[#F97316]/15 text-[#F97316]">
+                        <Briefcase className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-lg font-extrabold text-[#101827] dark:text-white">
+                        Career Outcomes
+                      </h3>
+                    </div>
+                    <ul className="space-y-3">
+                      {careerOutcomes.map((role) => (
+                        <li
+                          key={role}
+                          className="flex items-start gap-2.5 text-sm font-medium text-[#101827] dark:text-slate-200"
+                        >
+                          <GraduationCap className="w-4 h-4 text-[#F97316] flex-shrink-0 mt-0.5" />
+                          <span>{role}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* FAQs */}
+            {faqs.length > 0 && (
+              <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm">
+                <div className="flex items-center gap-2.5 mb-5">
+                  <HelpCircle className="w-5 h-5 text-[#14B8A6]" />
+                  <h2 className="text-xl font-extrabold text-[#101827] dark:text-white">
+                    Frequently Asked Questions
+                  </h2>
+                </div>
+                <div className="space-y-3">
+                  {faqs.map((faq, idx) => {
+                    const isOpen = openFaq === idx;
+                    return (
+                      <div
+                        key={faq.q}
+                        className="rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                          aria-expanded={isOpen}
+                          className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left bg-slate-50/60 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                        >
+                          <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white">
+                            {faq.q}
                           </span>
                           <ChevronDown
-                            className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                            className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
                               isOpen ? 'rotate-180 text-[#14B8A6]' : ''
                             }`}
                           />
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 bg-white dark:bg-[#151F32]">
-                          <ul className="mt-3 space-y-2">
-                            {mod.topics.map((topic) => (
-                              <li
-                                key={topic}
-                                className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
-                              >
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#14B8A6] mt-2 flex-shrink-0" />
-                                <span>{topic}</span>
-                              </li>
-                            ))}
-                          </ul>
-                          <div className="mt-4 inline-flex items-start gap-2 px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-[#F97316]/10 border border-orange-200/70 dark:border-[#F97316]/25 text-xs font-semibold text-[#EA580C] dark:text-[#F97316] max-w-full">
-                            <Sparkles className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-                            <span>Hands-on Project: {mod.project}</span>
+                        </button>
+                        {isOpen && (
+                          <div className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-[#151F32] border-t border-slate-200/70 dark:border-slate-700/70">
+                            {faq.a}
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Who Is This For & Career Outcomes */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 shadow-sm">
-                <div className="flex items-center gap-2.5 mb-4">
-                  <div className="p-2 rounded-lg bg-teal-50 dark:bg-[#14B8A6]/15 text-[#14B8A6]">
-                    <Users className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-extrabold text-[#101827] dark:text-white">
-                    Who Is This For?
-                  </h3>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-                <ul className="space-y-3">
-                  {course.whoIsThisFor.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#14B8A6] flex-shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
-
-              <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 shadow-sm">
-                <div className="flex items-center gap-2.5 mb-4">
-                  <div className="p-2 rounded-lg bg-orange-50 dark:bg-[#F97316]/15 text-[#F97316]">
-                    <Briefcase className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-extrabold text-[#101827] dark:text-white">
-                    Career Outcomes
-                  </h3>
-                </div>
-                <ul className="space-y-3">
-                  {course.careerOutcomes.map((role) => (
-                    <li
-                      key={role}
-                      className="flex items-start gap-2.5 text-sm font-medium text-[#101827] dark:text-slate-200"
-                    >
-                      <GraduationCap className="w-4 h-4 text-[#F97316] flex-shrink-0 mt-0.5" />
-                      <span>{role}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* FAQs */}
-            <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm">
-              <div className="flex items-center gap-2.5 mb-5">
-                <HelpCircle className="w-5 h-5 text-[#14B8A6]" />
-                <h2 className="text-xl font-extrabold text-[#101827] dark:text-white">
-                  Frequently Asked Questions
-                </h2>
-              </div>
-              <div className="space-y-3">
-                {course.faqs.map((faq, idx) => {
-                  const isOpen = openFaq === idx;
-                  return (
-                    <div
-                      key={faq.q}
-                      className="rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                        aria-expanded={isOpen}
-                        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left bg-slate-50/60 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
-                      >
-                        <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white">
-                          {faq.q}
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-[#14B8A6]' : ''
-                          }`}
-                        />
-                      </button>
-                      {isOpen && (
-                        <div className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-[#151F32] border-t border-slate-200/70 dark:border-slate-700/70">
-                          {faq.a}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Right Column (Sticky Inquiry Sidebar) */}
@@ -574,6 +611,7 @@ export default function CourseDetailPage({ slug }) {
                       src={rel.image}
                       alt={rel.title}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>

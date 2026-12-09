@@ -46,7 +46,8 @@ const courseSlides = [
   },
   {
     id: 'digital-marketing',
-    shortName: 'Marketing',
+    shortName: 'Digital Marketing',
+    mobileShortName: 'Marketing',
     courseTitle: 'Digital Marketing',
     meta: '12 Weeks • SEO, Ads & Analytics',
     headlineTop: 'Drive Growth.',
@@ -107,6 +108,12 @@ function HeroAnimatedNetwork({ mouse, isDark }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (
+      window.innerWidth < 768 ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     const ctx = canvas.getContext('2d');
 
     let animId;
@@ -323,6 +330,7 @@ export default function HeroSection() {
   }, [isPaused]);
 
   const handleMouseMove = (e) => {
+    if (window.innerWidth < 1024) return;
     const rect = e.currentTarget.getBoundingClientRect();
     setMouse({
       x: (e.clientX - rect.left) / rect.width - 0.5,
@@ -390,18 +398,18 @@ export default function HeroSection() {
               </div>
 
               {/* CTAs */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 pt-0.5">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-2.5 pt-0.5">
                 <a
                   href={current.ctaHref}
-                  className="group inline-flex items-center justify-center gap-1 sm:gap-2 px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#101827] dark:bg-[#F97316] hover:bg-[#1e293b] dark:hover:bg-[#EA580C] text-white font-bold text-[11px] sm:text-sm shadow-md shadow-slate-900/15 dark:shadow-orange-500/20 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+                  className="group inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-4 sm:py-2 rounded-md sm:rounded-lg bg-[#101827] dark:bg-[#F97316] hover:bg-[#1e293b] dark:hover:bg-[#EA580C] text-white font-bold text-[10px] sm:text-xs shadow-md shadow-slate-900/15 dark:shadow-orange-500/20 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
                 >
                   <span>{current.ctaText}</span>
-                  <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 text-[#F97316] dark:text-white group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-[#F97316] dark:text-white group-hover:translate-x-1 transition-transform" />
                 </a>
 
                 <a
                   href="/courses"
-                  className="inline-flex items-center justify-center gap-1 sm:gap-2 px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl bg-white/90 dark:bg-transparent border border-[#14B8A6] sm:border-2 text-[#0D9488] dark:text-[#14B8A6] hover:bg-[#14B8A6] hover:text-white dark:hover:text-white font-bold text-[11px] sm:text-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-4 sm:py-2 rounded-md sm:rounded-lg bg-white/90 dark:bg-transparent border border-[#14B8A6] text-[#0D9488] dark:text-[#14B8A6] hover:bg-[#14B8A6] hover:text-white dark:hover:text-white font-bold text-[10px] sm:text-xs hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"
                 >
                   All Programs
                 </a>
@@ -432,7 +440,14 @@ export default function HeroSection() {
                         className={`hidden sm:block w-3 h-3 ${active ? 'text-[#F97316] dark:text-white' : 'text-slate-400'
                           }`}
                       />
-                      <span>{slide.shortName}</span>
+                      {slide.mobileShortName ? (
+                        <>
+                          <span className="sm:hidden">{slide.mobileShortName}</span>
+                          <span className="hidden sm:inline">{slide.shortName}</span>
+                        </>
+                      ) : (
+                        <span>{slide.shortName}</span>
+                      )}
                     </button>
                   );
                 })}
@@ -484,6 +499,9 @@ export default function HeroSection() {
                   key={current.id}
                   src={current.image}
                   alt={`${current.courseTitle} — Computer Institute in Greater Noida West`}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover animate-fade-up"
                 />
               </div>

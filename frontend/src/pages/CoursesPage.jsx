@@ -204,6 +204,7 @@ export default function CoursesPage() {
                         src={course.image}
                         alt={`${course.title} — ${COURSES_PAGE_SEO.focusKeyword} at Talent Shaper's Orbit`}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div
@@ -255,19 +256,28 @@ export default function CoursesPage() {
                       )}
                     </div>
 
-                    {/* Meta & CTA */}
-                    <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {/* Duration + Actions */}
+                    {course.duration && (
+                      <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <Clock className="w-3.5 h-3.5 text-[#14B8A6]" />
                         <span>{course.duration}</span>
                       </div>
+                    )}
 
+                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-3">
                       <a
                         href={course.href}
                         className={`inline-flex items-center gap-1.5 text-sm font-bold ${style.accentText} group-hover:translate-x-0.5 transition-transform`}
                       >
                         <span>View Details</span>
                         <ArrowRight className="w-4 h-4" />
+                      </a>
+
+                      <a
+                        href={`/contact?course=${encodeURIComponent(course.title)}`}
+                        className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold shadow-xs transition-colors whitespace-nowrap"
+                      >
+                        Join Now
                       </a>
                     </div>
                   </div>

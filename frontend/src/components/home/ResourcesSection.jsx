@@ -1,111 +1,178 @@
-import React from 'react';
-import { ArrowRight, Clock, Tag } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, BookOpen, Sparkles } from 'lucide-react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { resourcesApi } from '../../services/api';
+import {
+  HUB_ICON_MAP,
+  RESOURCE_HUBS,
+  SAMPLE_FALLBACK_RESOURCES,
+} from '../../data/resourcesConfig';
+import ResourceCard from '../resources/ResourceCard';
 
-const articles = [
-  {
-    id: 1, category: 'AI & Technology',
-    title: 'How AI Tools Are Changing the Way We Work',
-    excerpt: 'Artificial intelligence is no longer distant. Learn how modern AI tools are transforming professional tasks — from writing and design to coding and analysis.',
-    href: '/resources/blogs/ai-tools-changing-work',
-    readTime: '5 min read', accent: '#14B8A6',
-    num: '01',
-  },
-  {
-    id: 2, category: 'Digital Skills',
-    title: 'Essential Digital Skills to Learn in 2027',
-    excerpt: 'The digital landscape evolves fast. Explore the most important skills every professional should develop to stay relevant and competitive in the years ahead.',
-    href: '/resources/blogs/digital-skills-2027',
-    readTime: '4 min read', accent: '#60A5FA',
-    num: '02',
-  },
-  {
-    id: 3, category: 'Career Guidance',
-    title: "Beginner's Guide to Starting a Career in Digital Marketing",
-    excerpt: 'Digital marketing offers one of the most accessible entry points into a thriving tech-adjacent career. Discover where to start, what to learn and how to grow.',
-    href: '/resources/blogs/digital-marketing-career',
-    readTime: '6 min read', accent: '#F97316',
-    num: '03',
-  },
+const FILTER_TABS = [
+  { id: 'all', label: 'Featured & Latest', mobileLabel: 'All' },
+  { id: 'article', label: 'Articles', mobileLabel: 'Blogs' },
+  { id: 'tutorial', label: 'Tutorials', mobileLabel: 'Tutorials' },
+  { id: 'ai-tool', label: 'AI Tools', mobileLabel: 'AI Tools' },
+  { id: 'guide', label: 'Guides', mobileLabel: 'Guides' },
+  { id: 'practice', label: 'Practice', mobileLabel: 'Practice' },
 ];
 
 export default function ResourcesSection() {
   const [ref, inView] = useScrollReveal();
+  const [activeType, setActiveType] = useState('all');
+  const [items, setItems] = useState(SAMPLE_FALLBACK_RESOURCES);
+  const [statsByType, setStatsByType] = useState({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([
+      resourcesApi.getAll({ limit: 36 }),
+      resourcesApi.getStats(),
+    ])
+      .then(([resResult, statsResult]) => {
+        if (!active) return;
+        if (
+          resResult.status === 'fulfilled' &&
+          Array.isArray(resResult.value?.items) &&
+          resResult.value.items.length > 0
+        ) {
+          setItems(resResult.value.items);
+        }
+        if (statsResult.status === 'fulfilled' && statsResult.value?.countsByType) {
+          setStatsByType(statsResult.value.countsByType);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleItems = useMemo(() => {
+    const filtered =
+      activeType === 'all'
+        ? items
+        : items.filter((item) => item.resourceType === activeType);
+    return filtered.slice(0, 3);
+  }, [items, activeType]);
 
   return (
     <section
       id="resources"
       ref={ref}
-      className={`py-10 lg:py-12 bg-[#F5F7FA] dark:bg-[#0B1221] transition-all duration-700 ${
+      className={`py-8 sm:py-10 lg:py-12 bg-[#F5F7FA] dark:bg-[#0B1221] border-t border-slate-200/80 dark:border-slate-800 transition-all duration-700 ${
         inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-black tracking-widest uppercase text-[#14B8A6] mb-2.5">
-              <span className="w-8 h-0.5 bg-[#14B8A6]" /> Explore and Discover
+        {/* Header + Explore All */}
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+          <div className="max-w-2xl space-y-2 text-center sm:text-left">
+            <div className="inline-flex items-center gap-2 text-xs font-black tracking-widest uppercase text-[#14B8A6]">
+              <BookOpen className="w-4 h-4 text-[#F97316]" />
+              <span>TSO Knowledge &amp; Resources Hub</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#101827] dark:text-white leading-[1.12]">
-              Knowledge That Keeps You Ahead.
+            <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#101827] dark:text-white leading-[1.12]">
+              Free Blogs, Tutorials &amp;{' '}
+              <span className="text-[#F97316]">AI Tools.</span>
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-lg">
-              Discover useful ideas, tutorials and insights to support your learning journey.
+            <p className="text-xs sm:text-base text-slate-600 dark:text-slate-300">
+              Explore practical articles, step-by-step guides, AI tools, and practice worksheets—updated live from our Knowledge Hub.
             </p>
           </div>
+
           <a
             href="/resources"
-            className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-[#101827] dark:border-slate-600 text-[#101827] dark:text-white hover:bg-[#101827] dark:hover:bg-[#14B8A6] hover:text-white font-bold text-xs sm:text-sm transition-all duration-200 group whitespace-nowrap"
+            className="self-center sm:self-start lg:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#101827] dark:bg-[#14B8A6] hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-sm transition-all group whitespace-nowrap"
           >
-            All Resources <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            <span>Explore Full Resources Hub</span>
+            <ArrowRight className="w-4 h-4 text-[#F97316] dark:text-white group-hover:translate-x-0.5 transition-transform" />
           </a>
         </div>
 
-        {/* Article cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {articles.map(({ id, category, title, excerpt, href, readTime, accent, num }) => (
-            <a
-              key={id}
-              href={href}
-              className="group flex flex-col rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-800 overflow-hidden hover:border-transparent hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-            >
-              {/* Top visual strip */}
-              <div className="relative h-32 flex items-end p-4 overflow-hidden"
-                style={{ background: `linear-gradient(135deg, ${accent}20 0%, #0B1221 100%)` }}>
-                {/* Large number watermark */}
-                <span className="absolute top-2 right-4 text-6xl font-black leading-none select-none pointer-events-none"
-                  style={{ color: `${accent}18` }}>{num}</span>
-                {/* Category badge */}
-                <div className="relative z-10 flex items-center gap-2 px-3 py-1 rounded-lg border backdrop-blur-sm"
-                  style={{ borderColor: `${accent}40`, background: `${accent}20` }}>
-                  <Tag className="w-3 h-3" style={{ color: accent }} />
-                  <span className="text-[11px] font-black uppercase tracking-wider" style={{ color: accent }}>{category}</span>
+        {/* 6-Hub Quick Access Strip with Live Counts */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          {RESOURCE_HUBS.map((hub) => {
+            const Icon = HUB_ICON_MAP[hub.icon] || Sparkles;
+            const count = statsByType[hub.resourceType];
+            return (
+              <a
+                key={hub.hubSlug}
+                href={hub.href}
+                className="group flex items-center gap-2.5 p-3 rounded-xl bg-white dark:bg-[#151F32] border border-slate-200/85 dark:border-slate-800 hover:border-[#14B8A6]/60 shadow-2xs hover:shadow-md transition-all"
+              >
+                <div className="w-9 h-9 rounded-lg bg-[#14B8A6]/12 text-[#14B8A6] group-hover:bg-[#14B8A6] group-hover:text-white flex items-center justify-center flex-shrink-0 transition-colors">
+                  <Icon className="w-4 h-4" />
                 </div>
-              </div>
-
-              {/* Card body */}
-              <div className="flex flex-col flex-1 p-5 space-y-3">
-                <h3 className="text-base font-black text-[#101827] dark:text-white group-hover:text-[#14B8A6] transition-colors leading-snug">
-                  {title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed flex-1">{excerpt}</p>
-
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                  <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                    <Clock className="w-3.5 h-3.5" /> {readTime}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold group-hover:gap-2.5 transition-all"
-                    style={{ color: accent }}>
-                    Read Article <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-[#101827] dark:text-white truncate group-hover:text-[#14B8A6] transition-colors">
+                    {hub.title}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {typeof count === 'number' ? `${count} ${hub.shortLabel}s` : hub.shortLabel}
+                  </p>
                 </div>
-              </div>
-            </a>
-          ))}
+              </a>
+            );
+          })}
         </div>
 
+        {/* Interactive Type Filter Tabs */}
+        <div className="flex flex-nowrap sm:flex-wrap items-center justify-between sm:justify-start gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-800 w-full sm:w-fit overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          {FILTER_TABS.map((tab) => {
+            const active = activeType === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveType(tab.id)}
+                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[#101827] dark:bg-[#14B8A6] text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-[#101827] dark:hover:text-white'
+                }`}
+              >
+                <span className="sm:hidden">{tab.mobileLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Dynamic Resource Cards */}
+        {loading && visibleItems.length === 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-72 rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-800 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : visibleItems.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {visibleItems.map((resource) => (
+              <ResourceCard key={resource._id || resource.slug} resource={resource} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-800 p-8 text-center">
+            <p className="text-sm font-bold text-[#101827] dark:text-white">
+              No resources in this category yet.
+            </p>
+            <a
+              href="/resources"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#14B8A6] hover:underline"
+            >
+              Browse all resources <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   CalendarCheck2,
   CheckCircle2,
+  ChevronDown,
   Clock,
   HelpCircle,
   Mail,
@@ -15,6 +16,7 @@ import {
   User,
 } from 'lucide-react';
 import { useSeo } from '../hooks/useSeo';
+import { useCourses } from '../hooks/useCourses';
 import { leadsApi } from '../services/api';
 import { TSO_CONTACT, TSO_SOCIALS, getWhatsAppHref } from '../data/contactInfo';
 import { WhatsAppIcon } from '../components/common/FloatingContactButtons';
@@ -116,10 +118,32 @@ export default function ContactPage() {
     canonicalPath: '/contact',
   });
 
-  const [form, setForm] = useState(initialForm);
+  const { courses: dynamicCourses } = useCourses();
+  const [requestedCourse] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('course') || '';
+  });
+
+  const allCourseOptions = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...(requestedCourse ? [requestedCourse] : []),
+          ...dynamicCourses.filter((c) => c.slug !== 'language').map((c) => c.title),
+          ...courseOptions,
+        ])
+      ),
+    [dynamicCourses, requestedCourse]
+  );
+
+  const [form, setForm] = useState(() => ({
+    ...initialForm,
+    course: requestedCourse || courseOptions[0],
+  }));
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
 
   const handleChange = (e) => {
     setError('');
@@ -158,7 +182,7 @@ export default function ContactPage() {
   return (
     <div className="bg-[#F5F7FA] dark:bg-[#0B1221] min-h-screen transition-colors duration-300">
       {/* ── Split Hero + Interactive Contact Form ── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#EEFDFB] via-[#F8FAFC] to-[#FFF4E8] dark:from-[#070D1A] dark:via-[#0B1221] dark:to-[#131C2E] py-10 lg:py-14 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#EEFDFB] via-[#F8FAFC] to-[#FFF4E8] dark:from-[#070D1A] dark:via-[#0B1221] dark:to-[#131C2E] py-6 sm:py-10 lg:py-14 border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-300">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div
             className="absolute inset-0 opacity-45 dark:opacity-15"
@@ -183,26 +207,26 @@ export default function ContactPage() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            {/* Left: Heading + Contact Info Cards */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="space-y-4">
+            {/* Left: Heading + Contact Info Cards (below form on mobile) */}
+            <div className="lg:col-span-5 order-2 lg:order-1 space-y-4 sm:space-y-6">
+              <div className="space-y-3 sm:space-y-4 text-center sm:text-left">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-teal-200 dark:border-[#14B8A6]/30 bg-teal-50/90 dark:bg-[#14B8A6]/10 text-[11px] font-bold tracking-[0.16em] uppercase text-[#0D9488] dark:text-[#14B8A6]">
                   <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
                   <span>Contact TSO</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl xl:text-[2.75rem] font-black tracking-tight leading-[1.1] text-[#101827] dark:text-white">
+                <h1 className="text-2xl sm:text-4xl xl:text-[2.75rem] font-black tracking-tight leading-[1.12] text-[#101827] dark:text-white">
                   Connect With Us &amp;{' '}
                   <span className="text-[#F97316]">Book Your Demo.</span>
                 </h1>
 
-                <p className="text-sm sm:text-base text-[#263244]/85 dark:text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-base text-[#263244]/85 dark:text-slate-300 leading-relaxed max-w-md mx-auto sm:mx-0">
                   Reach out for batch schedules, course syllabi, career counselling, or to book your 2-day free demo sessions.
                 </p>
               </div>
 
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-2.5 sm:space-y-3">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                   {quickActionCards.map((card) => {
                     const Icon = card.icon;
                     return (
@@ -211,19 +235,19 @@ export default function ContactPage() {
                         href={card.href}
                         target={card.external ? '_blank' : undefined}
                         rel={card.external ? 'noopener noreferrer' : undefined}
-                        className="group flex items-start gap-3 p-4 rounded-2xl bg-white/95 dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 hover:border-[#14B8A6]/60 shadow-xs transition-colors"
+                        className="group flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 hover:border-[#14B8A6]/60 shadow-xs transition-colors"
                       >
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${card.iconClass}`}>
-                          <Icon className="w-5 h-5" />
+                        <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${card.iconClass}`}>
+                          <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">
                             {card.label}
                           </p>
-                          <p className="text-sm font-extrabold text-[#101827] dark:text-white group-hover:text-[#14B8A6] transition-colors">
+                          <p className="text-xs sm:text-sm font-extrabold text-[#101827] dark:text-white group-hover:text-[#14B8A6] transition-colors mt-0.5">
                             {card.value}
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                             {card.sub}
                           </p>
                         </div>
@@ -237,28 +261,28 @@ export default function ContactPage() {
                   return (
                     <div
                       key={card.label}
-                      className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/95 dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 shadow-xs"
+                      className="flex items-start gap-3 sm:gap-3.5 p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 shadow-xs"
                     >
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${card.iconClass}`}>
-                        <Icon className="w-5 h-5" />
+                      <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${card.iconClass}`}>
+                        <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">
                           {card.label}
                         </p>
                         {card.href ? (
                           <a
                             href={card.href}
-                            className="text-sm font-extrabold text-[#101827] dark:text-white hover:text-[#14B8A6] transition-colors break-all"
+                            className="text-xs sm:text-sm font-extrabold text-[#101827] dark:text-white hover:text-[#14B8A6] transition-colors break-all"
                           >
                             {card.value}
                           </a>
                         ) : (
-                          <p className="text-sm font-extrabold text-[#101827] dark:text-white">
+                          <p className="text-xs sm:text-sm font-extrabold text-[#101827] dark:text-white">
                             {card.value}
                           </p>
                         )}
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           {card.sub}
                         </p>
                       </div>
@@ -267,32 +291,34 @@ export default function ContactPage() {
                 })}
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <Clock className="w-4 h-4 text-[#F97316] flex-shrink-0" />
-                <span>Mon–Sat batches available in morning, afternoon, and evening slots.</span>
+              <div className="flex items-center justify-center sm:justify-start gap-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F97316] flex-shrink-0" />
+                <span>Mon–Sat: Morning, afternoon &amp; evening batches</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Follow Us:
+              <div className="flex flex-col sm:flex-row items-center sm:items-center justify-center sm:justify-start gap-2 sm:gap-2.5 pt-0.5">
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Follow Us
                 </span>
-                {TSO_SOCIALS.slice(0, 3).map((social) => (
-                  <a
-                    key={social.name}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 hover:border-[#14B8A6]/60 text-xs font-bold text-[#101827] dark:text-slate-200 hover:text-[#14B8A6] transition-colors shadow-xs"
-                  >
-                    <SocialIcon name={social.name} className="w-3.5 h-3.5" />
-                    <span>{social.name}</span>
-                  </a>
-                ))}
+                <div className="flex items-center justify-center gap-2">
+                  {TSO_SOCIALS.slice(0, 3).map((social) => (
+                    <a
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 hover:border-[#14B8A6]/60 text-[11px] sm:text-xs font-bold text-[#101827] dark:text-slate-200 hover:text-[#14B8A6] transition-colors shadow-xs"
+                    >
+                      <SocialIcon name={social.name} className="w-3.5 h-3.5" />
+                      <span>{social.name}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Right: Contact & Demo Booking Form */}
-            <div className="lg:col-span-7">
+            {/* Right: Contact & Demo Booking Form (first on mobile) */}
+            <div className="lg:col-span-7 order-1 lg:order-2">
               <div className="rounded-3xl bg-white dark:bg-[#151F32] border border-slate-200/90 dark:border-slate-700/80 shadow-[0_24px_60px_-15px_rgba(16,24,39,0.16)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] p-6 sm:p-8">
                 {submitted ? (
                   <div className="py-10 text-center max-w-md mx-auto space-y-4 animate-fade-up">
@@ -425,7 +451,7 @@ export default function ContactPage() {
                           onChange={handleChange}
                           className={`${inputClass} pl-10 pr-3.5 py-3 font-medium dark:[color-scheme:dark]`}
                         >
-                          {courseOptions.map((opt) => (
+                          {allCourseOptions.map((opt) => (
                             <option
                               key={opt}
                               value={opt}
@@ -496,27 +522,62 @@ export default function ContactPage() {
       </section>
 
       {/* ── Quick Admissions & Demo FAQs ── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 space-y-4 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 text-center sm:text-left">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[#14B8A6]">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#14B8A6]">
               Quick Answers
             </span>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-black text-[#101827] dark:text-white">
+            <h2 className="mt-1 text-lg sm:text-3xl font-black text-[#101827] dark:text-white">
               Common Admissions Questions
             </h2>
           </div>
 
           <a
             href="/courses"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#14B8A6] hover:text-[#F97316] transition-colors"
+            className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-bold text-[#14B8A6] hover:text-[#F97316] transition-colors"
           >
             <span>Browse All Courses</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Mobile: compact accordion */}
+        <div className="md:hidden space-y-2.5">
+          {contactFaqs.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div
+                key={item.q}
+                className="rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-800 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer"
+                >
+                  <span className="text-xs font-extrabold text-[#101827] dark:text-white leading-snug">
+                    {item.q}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#14B8A6] flex-shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="px-4 pb-3.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
+                    {item.a}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tablet & Desktop: 3-column grid */}
+        <div className="hidden md:grid md:grid-cols-3 gap-5">
           {contactFaqs.map((item) => (
             <div
               key={item.q}

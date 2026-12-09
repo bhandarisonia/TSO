@@ -36,7 +36,7 @@ export default function ExperienceSection() {
     <section
       id="experience"
       ref={ref}
-      className={`py-12 lg:py-16 bg-white dark:bg-[#101827] transition-all duration-700 ${
+      className={`hidden sm:block py-12 lg:py-16 bg-white dark:bg-[#101827] transition-all duration-700 ${
         inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >

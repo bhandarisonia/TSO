@@ -5,9 +5,7 @@ import {
   BookOpen,
   Bot,
   CalendarCheck2,
-  CheckCircle2,
   Code2,
-  Compass,
   Download,
   Globe2,
   Laptop,
@@ -23,7 +21,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useSeo } from '../hooks/useSeo';
-import { courseImagesBySlug } from '../data/courseImages';
 import { TSO_CONTACT, getWhatsAppHref } from '../data/contactInfo';
 import { WhatsAppIcon } from '../components/common/FloatingContactButtons';
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo } from 'react';
 import { ThemeProvider } from './hooks/useTheme';
 import { useSeo } from './hooks/useSeo';
 import { HOME_SEO, buildOrganizationSchema } from './data/seoData';
@@ -9,22 +9,32 @@ import CoursesSection from './components/home/CoursesSection';
 import CourseQuizSection from './components/home/CourseQuizSection';
 import LanguageCoursesSection from './components/home/LanguageCoursesSection';
 import StudentSupportSection from './components/home/StudentSupportSection';
+import ResourcesSection from './components/home/ResourcesSection';
 import ExperienceSection from './components/home/ExperienceSection';
 import CTASection from './components/home/CTASection';
 import Footer from './components/home/Footer';
 import FloatingContactButtons from './components/common/FloatingContactButtons';
-import CursorShine from './components/common/CursorShine';
-import CoursesPage from './pages/CoursesPage';
-import CourseDetailPage from './pages/CourseDetailPage';
-import CareerGuidancePage from './pages/CareerGuidancePage';
-import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
-import LegalPage from './pages/LegalPage';
-import AdminPage from './pages/AdminPage';
-import NotFoundPage from './pages/NotFoundPage';
-import ResourcesLandingPage from './pages/resources/ResourcesLandingPage';
-import ResourceCategoryPage from './pages/resources/ResourceCategoryPage';
-import ResourceDetailPage from './pages/resources/ResourceDetailPage';
+
+const CursorShine = lazy(() => import('./components/common/CursorShine'));
+const CoursesPage = lazy(() => import('./pages/CoursesPage'));
+const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage'));
+const CareerGuidancePage = lazy(() => import('./pages/CareerGuidancePage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const ResourcesLandingPage = lazy(() => import('./pages/resources/ResourcesLandingPage'));
+const ResourceCategoryPage = lazy(() => import('./pages/resources/ResourceCategoryPage'));
+const ResourceDetailPage = lazy(() => import('./pages/resources/ResourceDetailPage'));
+
+function PageFallback() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center bg-[#F5F7FA] dark:bg-[#0B1221]">
+      <div className="w-8 h-8 rounded-full border-2 border-[#14B8A6] border-t-transparent animate-spin" />
+    </div>
+  );
+}
 
 function normalizePath(pathname) {
   if (!pathname || pathname === '/') return '/';
@@ -61,6 +71,9 @@ function HomePage() {
 
       {/* What Every Student Gets: Demo Classes, Online/Offline, Downloadable Lectures & Resources */}
       <StudentSupportSection />
+
+      {/* Dynamic Resources Hub Preview (Blogs, Tutorials, AI Tools, Guides & Practice) */}
+      <ResourcesSection />
 
       {/* Section 6: Learning Experience */}
       <ExperienceSection />
@@ -189,7 +202,9 @@ export default function App() {
         <Navbar currentPath={currentPath} />
 
         {/* ── Main Content ── */}
-        <main className="flex-1">{renderPage()}</main>
+        <main className="flex-1">
+          <Suspense fallback={<PageFallback />}>{renderPage()}</Suspense>
+        </main>
 
         {/* Section 10: Footer */}
         <Footer />
@@ -198,7 +213,9 @@ export default function App() {
         {!currentPath.startsWith('/admin') && <FloatingContactButtons />}
 
         {/* Subtle Micro Cursor Shine (desktop fine pointers only) */}
-        <CursorShine />
+        <Suspense fallback={null}>
+          <CursorShine />
+        </Suspense>
       </div>
     </ThemeProvider>
   );

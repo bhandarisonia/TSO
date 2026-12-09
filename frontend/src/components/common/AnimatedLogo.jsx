@@ -24,6 +24,7 @@ export default function AnimatedLogo({
             : 'mix-blend-multiply dark:invert dark:hue-rotate-180 dark:mix-blend-screen dark:brightness-110'
         }`}
         loading="eager"
+        decoding="async"
       />
       {/* Sleek Expanding Brand Accent Line on Hover */}
       <span

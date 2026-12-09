@@ -1,12 +1,12 @@
-import aiToolsImg from '../assets/courses/ai-tools.jpg';
-import softwareDevImg from '../assets/courses/software-dev.jpg';
-import basicComputerImg from '../assets/courses/basic-computer.jpg';
-import digitalMarketingImg from '../assets/courses/digital-marketing.jpg';
-import graphicVideoImg from '../assets/courses/graphic-video.jpg';
-import languageTrainingImg from '../assets/courses/language-training.jpg';
-import englishLangImg from '../assets/courses/english-language.jpg';
-import frenchLangImg from '../assets/courses/french-language.jpg';
-import germanLangImg from '../assets/courses/german-language.jpg';
+import aiToolsImg from '../assets/courses/ai-tools.webp';
+import softwareDevImg from '../assets/courses/software-dev.webp';
+import basicComputerImg from '../assets/courses/basic-computer.webp';
+import digitalMarketingImg from '../assets/courses/digital-marketing.webp';
+import graphicVideoImg from '../assets/courses/graphic-video.webp';
+import languageTrainingImg from '../assets/courses/language-training.webp';
+import englishLangImg from '../assets/courses/english-language.webp';
+import frenchLangImg from '../assets/courses/french-language.webp';
+import germanLangImg from '../assets/courses/german-language.webp';
 
 export const courseImagesBySlug = {
   'ai-tools': aiToolsImg,

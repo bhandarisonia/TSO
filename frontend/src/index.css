@@ -269,4 +269,21 @@ a {
   }
 }
 
+/* Keep browser autofill background consistent in light & dark mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #101827;
+  -webkit-box-shadow: 0 0 0 1000px #f5f7fa inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0 1000px #0b1221 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 

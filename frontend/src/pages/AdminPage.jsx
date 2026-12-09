@@ -234,7 +234,13 @@ export default function AdminPage() {
       setLoginPassword('');
       await loadDashboard();
     } catch (err) {
-      setLoginError(err?.response?.data?.message || 'Sign in failed. Check credentials.');
+      if (err?.code === 'ECONNABORTED') {
+        setLoginError('Server took too long to respond. Please wait a moment and try again.');
+      } else if (!err?.response) {
+        setLoginError('Unable to reach backend server (network or CORS issue).');
+      } else {
+        setLoginError(err.response?.data?.message || 'Sign in failed. Check credentials.');
+      }
     } finally {
       setLoggingIn(false);
     }

@@ -45,6 +45,7 @@ export default function LanguageCoursesSection() {
               src={courseImagesBySlug['french-language']}
               alt="Spoken English, French and German language classes in Greater Noida West at Talent Shaper's Orbit"
               loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover object-top"
             />
           </div>
@@ -112,4 +113,5 @@ export default function LanguageCoursesSection() {
     </section>
   );
 }
+
 

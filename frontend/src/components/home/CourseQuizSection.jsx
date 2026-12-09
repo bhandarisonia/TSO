@@ -434,6 +434,8 @@ export default function CourseQuizSection() {
                           <img
                             src={topResult.course.image}
                             alt={topResult.course.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>

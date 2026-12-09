@@ -1,11 +1,14 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const isLocalHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+const API_BASE = isLocalHost ? '' : import.meta.env.VITE_API_URL || '';
 const ADMIN_TOKEN_KEY = 'tso_admin_token';
 
 export const apiClient = axios.create({
   baseURL: API_BASE,
-  timeout: 15000,
+  timeout: 45000,
 });
 
 export function getAdminToken() {

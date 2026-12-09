@@ -218,6 +218,7 @@ export default function ResourceDetailPage({ slug }) {
                   <img
                     src={logoSrc}
                     alt={`${resource.title} logo`}
+                    decoding="async"
                     className="w-16 h-16 rounded-2xl object-contain bg-slate-50 dark:bg-slate-800 p-2 border border-slate-200 dark:border-slate-700"
                   />
                 ) : (
@@ -346,6 +347,9 @@ export default function ResourceDetailPage({ slug }) {
                 <img
                   src={heroImage}
                   alt={resource.title}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -479,6 +483,9 @@ export default function ResourceDetailPage({ slug }) {
                 <img
                   src={heroImage}
                   alt={resource.title}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
