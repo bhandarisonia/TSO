@@ -6,22 +6,22 @@ import { courseImagesBySlug } from '../../data/courseImages';
 const languages = [
   {
     code: 'EN',
-    title: 'English Language',
-    meta: 'Spoken English Classes in Greater Noida West • 10 Weeks',
+    title: 'Spoken English Classes in Greater Noida West',
+    meta: 'English Speaking Course in Noida & Greater Noida West • 10 Weeks',
     href: '/courses/english-language',
     pill: 'bg-[#14B8A6]/12 text-[#0D9488] dark:text-[#14B8A6]',
   },
   {
     code: 'FR',
-    title: 'French Language',
-    meta: 'French Language Classes in Greater Noida • DELF A1–B2',
+    title: 'French Classes in Greater Noida West',
+    meta: 'French Language Course in Noida • DELF A1–B2 Prep',
     href: '/courses/french-language',
     pill: 'bg-[#F97316]/12 text-[#EA580C] dark:text-[#F97316]',
   },
   {
     code: 'DE',
-    title: 'German Language',
-    meta: 'German Language Classes in Greater Noida • Goethe A1–B2',
+    title: 'German Classes in Greater Noida West',
+    meta: 'German Language Course in Noida • Goethe A1–B2 Prep',
     href: '/courses/german-language',
     pill: 'bg-slate-200/80 dark:bg-slate-700 text-[#101827] dark:text-slate-100',
   },
@@ -43,7 +43,7 @@ export default function LanguageCoursesSection() {
           <div className="lg:col-span-5 relative h-56 sm:h-72 lg:h-auto lg:min-h-[360px] overflow-hidden bg-slate-900">
             <img
               src={courseImagesBySlug['french-language']}
-              alt="Spoken English, French and German language classes in Greater Noida West at Talent Shaper's Orbit"
+              alt="Spoken English classes in Greater Noida West, French classes and German language course in Noida at TSO"
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover object-top"
@@ -58,11 +58,11 @@ export default function LanguageCoursesSection() {
                 <span>Global Languages</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-[#101827] dark:text-white leading-tight">
-                Learn English, French &amp;{' '}
-                <span className="text-[#F97316]">German.</span>
+                Spoken English, French &amp; German Classes in{' '}
+                <span className="text-[#F97316]">Greater Noida West.</span>
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300">
-                Interactive speaking practice and certification prep in one unified track.
+                Interactive speaking practice and certification prep in Tech Zone 4, Greater Noida West and online for Noida learners.
               </p>
             </div>
 

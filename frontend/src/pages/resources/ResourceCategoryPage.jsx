@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { resourcesApi } from '../../services/api';
 import { useSeo } from '../../hooks/useSeo';
+import { CANONICAL_ORIGIN, getResourceHubSeo, buildBreadcrumbSchema } from '../../data/seoData';
 import {
   HUB_ICON_MAP,
   SAMPLE_FALLBACK_RESOURCES,
@@ -17,6 +18,39 @@ import ResourceCard from '../../components/resources/ResourceCard';
 
 export default function ResourceCategoryPage({ hubSlug }) {
   const hub = getHubConfig(hubSlug);
+  const hubSeo = useMemo(() => getResourceHubSeo(hub), [hub]);
+  const hubSchema = useMemo(
+    () =>
+      hub
+        ? {
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'CollectionPage',
+                name: hubSeo.title,
+                description: hubSeo.description,
+                keywords: hubSeo.keywords,
+                url: `${CANONICAL_ORIGIN}${hub.href}`,
+                publisher: {
+                  '@type': 'EducationalOrganization',
+                  '@id': `${CANONICAL_ORIGIN}/#organization`,
+                  name: "Talent Shaper's Orbit",
+                  url: CANONICAL_ORIGIN,
+                },
+              },
+              buildBreadcrumbSchema(
+                [
+                  { name: 'Home', path: '/' },
+                  { name: 'Resources', path: '/resources' },
+                  { name: hub.title, path: hub.href },
+                ],
+                CANONICAL_ORIGIN
+              ),
+            ],
+          }
+        : null,
+    [hub, hubSeo]
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -32,9 +66,9 @@ export default function ResourceCategoryPage({ hubSlug }) {
   const [error, setError] = useState('');
 
   useSeo({
-    title: hub ? `${hub.title} — TSO Resources` : 'Resources Category',
-    description: hub?.description || 'Browse educational resources at Talent Shaper’s Orbit.',
-    canonicalPath: hub?.href || '/resources',
+    ...hubSeo,
+    robots: hub ? 'index, follow' : 'noindex, nofollow',
+    structuredData: hubSchema,
   });
 
   const loadCategoryResources = useCallback(async () => {
@@ -145,7 +179,14 @@ export default function ResourceCategoryPage({ hubSlug }) {
                 {hub.title}
               </h1>
               <p className="mt-3 text-base sm:text-lg text-[#263244] dark:text-slate-300 leading-relaxed">
-                {hub.description}
+                {hub.description}{' '}
+                <span className="text-sm text-slate-500 dark:text-slate-400 block sm:inline">
+                  Curated by our{' '}
+                  <a href="/about" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">
+                    Computer &amp; IT Training Institute in Greater Noida West
+                  </a>{' '}
+                  serving Noida learners.
+                </span>
               </p>
             </div>
 
@@ -256,14 +297,24 @@ export default function ResourceCategoryPage({ hubSlug }) {
           </div>
         )}
 
-        <div className="mb-6 flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
-          <p>
-            Showing <strong className="text-[#101827] dark:text-white">{items.length}</strong>{' '}
-            {total > items.length ? `of ${total}` : ''} published resources
-          </p>
-          <a href="/resources" className="text-xs font-bold text-[#FF6B1A] hover:underline">
-            ← All Resource Hubs
-          </a>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#101827] dark:text-white">
+              Browse {hub.title}
+            </h2>
+            <p className="mt-0.5">
+              Showing <strong className="text-[#101827] dark:text-white">{items.length}</strong>{' '}
+              {total > items.length ? `of ${total}` : ''} published resources
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <a href="/courses" className="text-xs font-bold text-[#14B8A6] hover:underline">
+              Explore Courses
+            </a>
+            <a href="/resources" className="text-xs font-bold text-[#FF6B1A] hover:underline">
+              ← All Resource Hubs
+            </a>
+          </div>
         </div>
 
         {/* Loading State */}
@@ -339,6 +390,34 @@ export default function ResourceCategoryPage({ hubSlug }) {
             )}
           </>
         )}
+      </section>
+
+      {/* Bottom Internal Links Strip */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div className="rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#101827] dark:text-white">
+              Turn Learning Into Practical Career Skills
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+              Explore mentor-led training programs and free career guidance at Talent Shaper&apos;s Orbit, Greater Noida West.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+            <a
+              href="/career-guidance"
+              className="px-4 py-2 rounded-xl border border-[#14B8A6] text-xs font-bold text-[#0D9488] dark:text-[#14B8A6] hover:bg-[#14B8A6] hover:text-white transition-colors"
+            >
+              Career Guidance
+            </a>
+            <a
+              href="/courses"
+              className="px-4 py-2 rounded-xl bg-[#FF6B1A] hover:bg-[#e55a0e] text-white text-xs font-bold transition-colors"
+            >
+              Explore Courses
+            </a>
+          </div>
+        </div>
       </section>
     </div>
   );

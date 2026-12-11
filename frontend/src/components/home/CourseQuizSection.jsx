@@ -433,7 +433,7 @@ export default function CourseQuizSection() {
                         <div className="sm:col-span-5 h-32 sm:h-auto bg-slate-900 overflow-hidden">
                           <img
                             src={topResult.course.image}
-                            alt={topResult.course.title}
+                            alt={`${topResult.course.title} recommended program at Talent Shaper's Orbit, Greater Noida West`}
                             loading="lazy"
                             decoding="async"
                             className="w-full h-full object-cover"

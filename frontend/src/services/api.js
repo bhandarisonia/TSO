@@ -96,6 +96,17 @@ export const coursesApi = {
   },
 };
 
+export const careersApi = {
+  getRoles: async () => {
+    const { data } = await apiClient.get('/api/careers/roles');
+    return data;
+  },
+  apply: async (payload) => {
+    const { data } = await apiClient.post('/api/careers/apply', payload);
+    return data;
+  },
+};
+
 export const adminApi = {
   login: async (email, password) => {
     const { data } = await apiClient.post('/api/admin/login', { email, password });
@@ -177,6 +188,54 @@ export const adminApi = {
     const { data } = await apiClient.delete(`/api/admin/courses/${encodeURIComponent(id)}`, {
       headers: adminHeaders(),
     });
+    return data;
+  },
+  listCareerRoles: async () => {
+    const { data } = await apiClient.get('/api/admin/careers/roles', {
+      headers: adminHeaders(),
+    });
+    return data;
+  },
+  createCareerRole: async (payload) => {
+    const { data } = await apiClient.post('/api/admin/careers/roles', payload, {
+      headers: adminHeaders(),
+    });
+    return data;
+  },
+  updateCareerRole: async (id, payload) => {
+    const { data } = await apiClient.patch(
+      `/api/admin/careers/roles/${encodeURIComponent(id)}`,
+      payload,
+      { headers: adminHeaders() }
+    );
+    return data;
+  },
+  deleteCareerRole: async (id) => {
+    const { data } = await apiClient.delete(`/api/admin/careers/roles/${encodeURIComponent(id)}`, {
+      headers: adminHeaders(),
+    });
+    return data;
+  },
+  listCareerApplications: async (params = {}) => {
+    const { data } = await apiClient.get('/api/admin/careers/applications', {
+      params,
+      headers: adminHeaders(),
+    });
+    return data;
+  },
+  updateCareerApplication: async (id, payload) => {
+    const { data } = await apiClient.patch(
+      `/api/admin/careers/applications/${encodeURIComponent(id)}`,
+      payload,
+      { headers: adminHeaders() }
+    );
+    return data;
+  },
+  deleteCareerApplication: async (id) => {
+    const { data } = await apiClient.delete(
+      `/api/admin/careers/applications/${encodeURIComponent(id)}`,
+      { headers: adminHeaders() }
+    );
     return data;
   },
 };

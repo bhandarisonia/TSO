@@ -32,6 +32,7 @@ function normalizeCourse(course) {
     overview: course.overview || localFallback.overview || course.description || '',
     duration: course.duration || localFallback.duration || 'Flexible Batches',
     level: course.level || localFallback.level || 'Beginner to Advanced',
+    facultyTeam: course.facultyTeam || localFallback.facultyTeam || "TSO Academic Faculty",
     highlights:
       Array.isArray(course.highlights) && course.highlights.length > 0
         ? course.highlights

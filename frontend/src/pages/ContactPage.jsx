@@ -18,6 +18,12 @@ import {
 import { useSeo } from '../hooks/useSeo';
 import { useCourses } from '../hooks/useCourses';
 import { leadsApi } from '../services/api';
+import {
+  CONTACT_PAGE_SEO,
+  CONTACT_FAQS,
+  CANONICAL_ORIGIN,
+  buildContactPageSchema,
+} from '../data/seoData';
 import { TSO_CONTACT, TSO_SOCIALS, getWhatsAppHref } from '../data/contactInfo';
 import { WhatsAppIcon } from '../components/common/FloatingContactButtons';
 import { SocialIcon } from '../components/common/SocialIcons';
@@ -82,21 +88,6 @@ const contactCards = [
   },
 ];
 
-const contactFaqs = [
-  {
-    q: 'How do the 2-day free demo classes work?',
-    a: 'Submit this form or select your course track to join two live upcoming classes (online or classroom) so you can experience the teaching pace and mentor guidance before enrolling.',
-  },
-  {
-    q: 'What batch timings are available?',
-    a: 'TSO offers weekday and weekend options across morning, afternoon, and evening slots so college students and working professionals can attend comfortably.',
-  },
-  {
-    q: 'Do students receive study materials and recorded lectures?',
-    a: 'Yes, learners receive downloadable session backups, concise PDF study guides, practice sheets, and project briefs for ongoing revision.',
-  },
-];
-
 const inputClass =
   'w-full rounded-xl bg-[#F5F7FA] dark:bg-[#0B1221] border border-slate-200 dark:border-slate-700 text-sm text-[#101827] dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#14B8A6] focus:ring-2 focus:ring-[#14B8A6]/20 transition-all';
 
@@ -111,11 +102,11 @@ const initialForm = {
 };
 
 export default function ContactPage() {
+  const contactSchema = useMemo(() => buildContactPageSchema(CANONICAL_ORIGIN), []);
+
   useSeo({
-    title: "Contact Us | Talent Shaper's Orbit",
-    description:
-      "Contact Talent Shaper's Orbit in Tech Zone 4, Greater Noida for course details, upcoming batch schedules, free career counselling, and 2-day free demo classes.",
-    canonicalPath: '/contact',
+    ...CONTACT_PAGE_SEO,
+    structuredData: contactSchema,
   });
 
   const { courses: dynamicCourses } = useCourses();
@@ -212,16 +203,16 @@ export default function ContactPage() {
               <div className="space-y-3 sm:space-y-4 text-center sm:text-left">
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-teal-200 dark:border-[#14B8A6]/30 bg-teal-50/90 dark:bg-[#14B8A6]/10 text-[11px] font-bold tracking-[0.16em] uppercase text-[#0D9488] dark:text-[#14B8A6]">
                   <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-                  <span>Contact TSO</span>
+                  <span>Contact TSO • Greater Noida West &amp; Noida</span>
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl xl:text-[2.75rem] font-black tracking-tight leading-[1.12] text-[#101827] dark:text-white">
-                  Connect With Us &amp;{' '}
-                  <span className="text-[#F97316]">Book Your Demo.</span>
+                  Contact Our Training Institute in{' '}
+                  <span className="text-[#F97316]">Greater Noida West.</span>
                 </h1>
 
                 <p className="text-xs sm:text-base text-[#263244]/85 dark:text-slate-300 leading-relaxed max-w-md mx-auto sm:mx-0">
-                  Reach out for batch schedules, course syllabi, career counselling, or to book your 2-day free demo sessions.
+                  Reach out to our Tech Zone 4 center near Noida for batch timings, fee details, career counselling, or a 2-day free demo class.
                 </p>
               </div>
 
@@ -533,44 +524,63 @@ export default function ContactPage() {
             </h2>
           </div>
 
-          <a
-            href="/courses"
-            className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-bold text-[#14B8A6] hover:text-[#F97316] transition-colors"
-          >
-            <span>Browse All Courses</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4">
+            <a
+              href="/career-guidance"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#F97316] hover:underline"
+            >
+              <span>Career Guidance</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href="/resources"
+              className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-[#14B8A6] transition-colors"
+            >
+              <span>Resources Hub</span>
+            </a>
+            <a
+              href="/courses"
+              className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-bold text-[#14B8A6] hover:text-[#F97316] transition-colors"
+            >
+              <span>Browse All Courses</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
         </div>
 
         {/* Mobile: compact accordion */}
         <div className="md:hidden space-y-2.5">
-          {contactFaqs.map((item, idx) => {
+          {CONTACT_FAQS.map((item, idx) => {
             const isOpen = openFaq === idx;
             return (
               <div
                 key={item.q}
                 className="rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-800 overflow-hidden"
               >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer"
+                <h3 className="m-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer"
+                  >
+                    <span className="text-xs font-extrabold text-[#101827] dark:text-white leading-snug">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#14B8A6] flex-shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                </h3>
+                <p
+                  className={`px-4 pb-3.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pt-2.5 ${
+                    isOpen ? 'block' : 'hidden'
+                  }`}
                 >
-                  <span className="text-xs font-extrabold text-[#101827] dark:text-white leading-snug">
-                    {item.q}
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-[#14B8A6] flex-shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <p className="px-4 pb-3.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
-                    {item.a}
-                  </p>
-                )}
+                  {item.a}
+                </p>
               </div>
             );
           })}
@@ -578,7 +588,7 @@ export default function ContactPage() {
 
         {/* Tablet & Desktop: 3-column grid */}
         <div className="hidden md:grid md:grid-cols-3 gap-5">
-          {contactFaqs.map((item) => (
+          {CONTACT_FAQS.map((item) => (
             <div
               key={item.q}
               className="rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-800 p-5 space-y-2"

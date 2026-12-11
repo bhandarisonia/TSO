@@ -22,7 +22,7 @@ const studentOfferings = [
     icon: Laptop,
     title: 'Online & Offline Classes',
     description:
-      'Join live interactive online batches or classroom labs in Greater Noida.',
+      'Join live interactive online coaching classes from anywhere in India or classroom labs in Tech Zone 4, Greater Noida West.',
     href: '/courses',
   },
   {

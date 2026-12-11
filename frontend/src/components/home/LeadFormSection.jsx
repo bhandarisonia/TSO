@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ArrowRight,
   BookOpen,
   CheckCircle2,
   Mail,
@@ -10,8 +9,7 @@ import {
   User,
 } from 'lucide-react';
 import { leadsApi } from '../../services/api';
-import { getWhatsAppHref } from '../../data/contactInfo';
-import { WhatsAppIcon } from '../common/FloatingContactButtons';
+import { buildLeadWhatsAppMessage, getWhatsAppHref } from '../../data/contactInfo';
 
 const courseOptions = [
   'AI Tools & Software Training',
@@ -53,20 +51,36 @@ export default function LeadFormSection() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const validateForm = () => {
     if (!form.name.trim()) {
       setError('Please enter your full name.');
-      return;
+      return false;
     }
     if (!form.phone.trim() || form.phone.replace(/\D/g, '').length < 10) {
       setError('Please enter a valid 10-digit phone or WhatsApp number.');
-      return;
+      return false;
     }
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       setError('Please enter a valid email address or leave it blank.');
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    const waMessage = buildLeadWhatsAppMessage({
+      name: form.name,
+      phone: form.phone,
+      email: form.email,
+      course: form.course,
+      mode: form.mode,
+      sourceLabel: 'Quick Demo Form',
+    });
+    // Open synchronously in submit handler so browsers allow the WhatsApp tab
+    window.open(getWhatsAppHref(waMessage), '_blank', 'noopener,noreferrer');
 
     setSubmitting(true);
     setError('');
@@ -145,26 +159,13 @@ export default function LeadFormSection() {
                       ({form.mode}) has been received.
                     </p>
                   </div>
-                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
-                    <a
-                      href={getWhatsAppHref(
-                        `Hi TSO, I am ${form.name}. I just submitted an enquiry for ${form.course} (${form.mode} mode).`
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold whitespace-nowrap transition-colors"
-                    >
-                      <WhatsAppIcon className="w-4 h-4" />
-                      <span>WhatsApp</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-[#101827] dark:bg-[#14B8A6] text-white text-xs font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
-                    >
-                      New Enquiry
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#101827] dark:bg-[#14B8A6] text-white text-xs font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    New Enquiry
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
@@ -236,10 +237,10 @@ export default function LeadFormSection() {
                     </div>
                   </div>
 
-                  {/* Row 3: Mode Toggle + Submit CTA */}
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-0.5">
+                  {/* Row 3: Mode Toggle + Callback & WhatsApp Buttons */}
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-0.5">
                     <div
-                      className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F5F7FA] dark:bg-white/[0.12] border border-slate-200 dark:border-white/25 sm:w-56 flex-shrink-0"
+                      className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F5F7FA] dark:bg-white/[0.12] border border-slate-200 dark:border-white/25 sm:w-44 xl:w-48 flex-shrink-0"
                       role="group"
                       aria-label="Preferred Class Mode"
                     >
@@ -265,11 +266,10 @@ export default function LeadFormSection() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="flex-1 group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#14B8A6] to-[#0D9488] hover:opacity-95 disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-teal-500/20 active:scale-[0.99] transition-all duration-200 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-[#14B8A6] to-[#0D9488] hover:opacity-95 disabled:opacity-60 text-white font-bold text-xs sm:text-sm shadow-md shadow-teal-500/20 active:scale-[0.99] transition-all duration-200 cursor-pointer whitespace-nowrap"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send className="w-4 h-4 flex-shrink-0" />
                       <span>{submitting ? 'Submitting...' : 'Request Callback'}</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                     </button>
                   </div>
 

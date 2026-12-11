@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, FileText, Mail, ShieldCheck } from 'lucide-react';
 import { useSeo } from '../hooks/useSeo';
+import { TSO_CONTACT } from '../data/contactInfo';
 
 const LEGAL_DOCS = {
   privacy: {
@@ -24,7 +25,7 @@ const LEGAL_DOCS = {
       },
       {
         heading: '4. Updating or Removing Details',
-        body: 'You may request updates or deletion of your enquiry information anytime by writing to info@talentshapersorbit.in.',
+        body: `You may request updates or deletion of your enquiry information anytime by writing to ${TSO_CONTACT.email}.`,
       },
     ],
   },
@@ -41,7 +42,7 @@ const LEGAL_DOCS = {
       },
       {
         heading: '2. 2-Day Free Demo Sessions',
-        body: 'Prospective learners may attend two live demo classes—online or in Greater Noida classroom labs—to review teaching quality before choosing to enroll.',
+        body: 'Prospective learners may attend two live demo classes—online or in Tech Zone 4, Greater Noida West classroom labs—to review teaching quality before choosing to enroll.',
       },
       {
         heading: '3. Career Guidance Policy',
@@ -61,6 +62,7 @@ export default function LegalPage({ docKey = 'privacy' }) {
   useSeo({
     title: `${doc.badge} | Talent Shaper's Orbit`,
     description: doc.summary,
+    keywords: `${doc.badge}, Talent Shaper's Orbit Policies, Computer Institute Greater Noida West`,
     canonicalPath: doc.path,
   });
 
@@ -126,15 +128,28 @@ export default function LegalPage({ docKey = 'privacy' }) {
         <div className="rounded-2xl bg-[#101827] dark:bg-[#151F32] border border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
           <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-300">
             <Mail className="w-4 h-4 text-[#14B8A6] flex-shrink-0" />
-            <span>Questions? Email info@talentshapersorbit.in</span>
+            <span>
+              Questions? Email{' '}
+              <a href={`mailto:${TSO_CONTACT.email}`} className="underline hover:text-[#14B8A6]">
+                {TSO_CONTACT.email}
+              </a>
+            </span>
           </div>
-          <a
-            href="/contact"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#14B8A6] hover:text-[#F97316] transition-colors"
-          >
-            <span>Go to Contact Page</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="/courses"
+              className="text-xs sm:text-sm font-bold text-slate-300 hover:text-[#F97316] transition-colors"
+            >
+              Browse Courses
+            </a>
+            <a
+              href="/contact"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#14B8A6] hover:text-[#F97316] transition-colors"
+            >
+              <span>Go to Contact Page</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
         </div>
       </div>
     </div>

@@ -21,6 +21,11 @@ import {
 import { resourcesApi, resolveAssetUrl } from '../../services/api';
 import { useSeo } from '../../hooks/useSeo';
 import {
+  CANONICAL_ORIGIN,
+  getResourceSeo,
+  buildBreadcrumbSchema,
+} from '../../data/seoData';
+import {
   SAMPLE_FALLBACK_RESOURCES,
   TYPE_TO_HUB,
   extractHeadings,
@@ -130,30 +135,71 @@ export default function ResourceDetailPage({ slug }) {
     [resource?.content]
   );
 
+  const resourceSeo = useMemo(() => getResourceSeo(resource), [resource]);
+
   const structuredData = useMemo(() => {
     if (!resource) return null;
     const isArticleLike = ['article', 'update', 'tutorial'].includes(resource.resourceType);
+    const detailPath = getResourceDetailHref(resource);
+    const canonicalUrl = `${CANONICAL_ORIGIN}${detailPath}`;
+    const rawImg = resource.featuredImage || resource.thumbnail || resource.logoUrl;
+    const schemaImg = rawImg
+      ? /^https?:\/\//i.test(rawImg)
+        ? rawImg
+        : `${CANONICAL_ORIGIN}${rawImg.startsWith('/') ? rawImg : `/${rawImg}`}`
+      : `${CANONICAL_ORIGIN}/tso-logo.jpg`;
+
+    const graph = [
+      {
+        '@type': isArticleLike ? 'Article' : 'LearningResource',
+        headline: resourceSeo.title,
+        name: resource.title,
+        description: resourceSeo.description,
+        keywords: resourceSeo.keywords,
+        about: resourceSeo.focusKeyword,
+        image: schemaImg,
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': canonicalUrl,
+        },
+        datePublished: resource.publishedAt || resource.createdAt,
+        dateModified: resource.updatedAt || resource.publishedAt,
+        author: {
+          '@type': 'Organization',
+          name: resource.author || 'TSO Academic Team',
+        },
+        publisher: {
+          '@type': 'EducationalOrganization',
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
+          name: "Talent Shaper's Orbit",
+          url: CANONICAL_ORIGIN,
+        },
+      },
+      buildBreadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Resources', path: '/resources' },
+          ...(hub ? [{ name: hub.title, path: hub.href }] : []),
+          { name: resource.title, path: detailPath },
+        ],
+        CANONICAL_ORIGIN
+      ),
+    ];
+
     return {
       '@context': 'https://schema.org',
-      '@type': isArticleLike ? 'Article' : 'LearningResource',
-      headline: resource.seoTitle || resource.title,
-      name: resource.title,
-      description: resource.seoDescription || resource.description,
-      datePublished: resource.publishedAt || resource.createdAt,
-      dateModified: resource.updatedAt || resource.publishedAt,
-      author: {
-        '@type': 'Organization',
-        name: resource.author || "Talent Shaper's Orbit",
-      },
+      '@graph': graph,
     };
-  }, [resource]);
+  }, [resource, resourceSeo, hub]);
 
   useSeo({
-    title: resource ? resource.seoTitle || resource.title : 'Resource Details',
-    description: resource ? resource.seoDescription || resource.description : '',
-    canonicalPath: resource ? getResourceDetailHref(resource) : `/resources/${slug}`,
+    title: resourceSeo.title,
+    description: resourceSeo.description,
+    keywords: resourceSeo.keywords,
+    canonicalPath: resource ? getResourceDetailHref(resource) : '',
     image: resource?.featuredImage || resource?.thumbnail,
     type: resource?.resourceType === 'article' ? 'article' : 'website',
+    robots: !resource ? 'noindex, nofollow' : 'index, follow',
     structuredData,
   });
 
@@ -217,7 +263,7 @@ export default function ResourceDetailPage({ slug }) {
                 {logoSrc ? (
                   <img
                     src={logoSrc}
-                    alt={`${resource.title} logo`}
+                    alt={`${resource.title} — ${resourceSeo.focusKeyword} | Talent Shaper's Orbit`}
                     decoding="async"
                     className="w-16 h-16 rounded-2xl object-contain bg-slate-50 dark:bg-slate-800 p-2 border border-slate-200 dark:border-slate-700"
                   />
@@ -272,9 +318,9 @@ export default function ResourceDetailPage({ slug }) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {resource.features?.length > 0 && (
                   <div className="rounded-xl bg-[#F5F7FA] dark:bg-[#0F172A] p-6 border border-slate-200/70 dark:border-slate-800">
-                    <h2 className="text-base font-extrabold text-[#101827] dark:text-white mb-4">
+                    <h3 className="text-base font-extrabold text-[#101827] dark:text-white mb-4">
                       Key Capabilities
-                    </h2>
+                    </h3>
                     <ul className="space-y-2.5">
                       {resource.features.map((feat) => (
                         <li key={feat} className="flex items-start gap-2.5 text-sm text-[#263244] dark:text-slate-300">
@@ -288,9 +334,9 @@ export default function ResourceDetailPage({ slug }) {
 
                 {resource.useCases?.length > 0 && (
                   <div className="rounded-xl bg-[#F5F7FA] dark:bg-[#0F172A] p-6 border border-slate-200/70 dark:border-slate-800">
-                    <h2 className="text-base font-extrabold text-[#101827] dark:text-white mb-4">
+                    <h3 className="text-base font-extrabold text-[#101827] dark:text-white mb-4">
                       Common Learning &amp; Work Use Cases
-                    </h2>
+                    </h3>
                     <ul className="space-y-2.5">
                       {resource.useCases.map((uc) => (
                         <li key={uc} className="flex items-start gap-2.5 text-sm text-[#263244] dark:text-slate-300">
@@ -301,6 +347,31 @@ export default function ResourceDetailPage({ slug }) {
                     </ul>
                   </div>
                 )}
+              </div>
+
+              <div className="rounded-xl bg-[#101827] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold">
+                    Master Modern AI Tools With Mentor Guidance
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                    Join hands-on AI workflows and automation training at Talent Shaper&apos;s Orbit in Greater Noida West.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+                  <a
+                    href="/courses/ai-tools"
+                    className="px-4 py-2 rounded-lg bg-[#FF6B1A] hover:bg-[#e55a0e] text-white text-xs font-bold transition-colors"
+                  >
+                    AI Tools Course
+                  </a>
+                  <a
+                    href="/courses"
+                    className="px-4 py-2 rounded-lg border border-white/25 hover:border-[#14B8A6] text-white text-xs font-bold transition-colors"
+                  >
+                    All Courses
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -346,7 +417,7 @@ export default function ResourceDetailPage({ slug }) {
               <div className="h-56 sm:h-72 bg-slate-900 overflow-hidden">
                 <img
                   src={heroImage}
-                  alt={resource.title}
+                  alt={`${resource.title} — ${resourceSeo.focusKeyword} | Talent Shaper's Orbit`}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
@@ -371,6 +442,9 @@ export default function ResourceDetailPage({ slug }) {
                     {resource.difficulty}
                   </span>
                 )}
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  Prepared by: {resource.author || 'TSO Academic Team'}
+                </span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl font-extrabold text-[#101827] dark:text-white">
@@ -435,6 +509,30 @@ export default function ResourceDetailPage({ slug }) {
                   ))}
                 </div>
               )}
+              <div className="mt-8 rounded-xl bg-[#101827] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold">
+                    {resourceSeo.focusKeyword}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                    Build job-ready skills with our {resourceSeo.secondaryKeyword} — online and Tech Zone 4 classroom batches at Talent Shaper&apos;s Orbit.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+                  <a
+                    href={resourceSeo.matchedCourse.href}
+                    className="px-4 py-2 rounded-lg bg-[#FF6B1A] hover:bg-[#e55a0e] text-white text-xs font-bold transition-colors"
+                  >
+                    {resourceSeo.matchedCourse.title}
+                  </a>
+                  <a
+                    href="/career-guidance"
+                    className="px-4 py-2 rounded-lg border border-white/25 hover:border-[#14B8A6] text-white text-xs font-bold transition-colors"
+                  >
+                    Career Guidance
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -482,7 +580,7 @@ export default function ResourceDetailPage({ slug }) {
               <div className="h-60 sm:h-80 bg-slate-900 overflow-hidden">
                 <img
                   src={heroImage}
-                  alt={resource.title}
+                  alt={`${resource.title} — ${resourceSeo.focusKeyword} | Talent Shaper's Orbit`}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
@@ -595,18 +693,22 @@ export default function ResourceDetailPage({ slug }) {
                 </div>
               )}
 
-              {resource.tags?.length > 0 && (
-                <div className="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
-                  {resource.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-3 py-1 rounded-full bg-[#F5F7FA] dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              )}
+              <div className="mt-10 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                <a
+                  href={resourceSeo.matchedCourse.href}
+                  className="px-3 py-1 rounded-full bg-[#14B8A6]/12 border border-[#14B8A6]/30 text-xs font-bold text-[#0D9488] dark:text-[#14B8A6] hover:bg-[#14B8A6] hover:text-white transition-colors"
+                >
+                  {resourceSeo.focusKeyword}
+                </a>
+                {(resource.tags?.length > 0 ? resource.tags : [resourceSeo.secondaryKeyword]).map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1 rounded-full bg-[#F5F7FA] dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -637,21 +739,33 @@ export default function ResourceDetailPage({ slug }) {
 
             <div className="bg-[#101827] text-white rounded-2xl p-6 border border-slate-800">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#14B8A6]">
-                Build Practical Skills
+                {resourceSeo.secondaryKeyword}
               </span>
-              <h3 className="mt-2 text-lg font-extrabold">
-                Want Guided Training With TSO Mentors?
-              </h3>
-              <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Explore hands-on courses in AI Tools, Software Development, Digital Marketing, Design, and Languages.
+              <p className="mt-2 text-lg font-extrabold">
+                {resourceSeo.focusKeyword}
               </p>
-              <a
-                href="/courses"
-                className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF6B1A] hover:bg-[#e55a0e] text-white text-xs font-bold transition-colors"
-              >
-                <span>Explore Courses</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
+              <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Practice with live mentors at Talent Shaper&apos;s Orbit in Tech Zone 4, Greater Noida West and Noida. Start with a 2-day free demo or explore{' '}
+                <a href="/courses" className="text-[#14B8A6] hover:underline font-semibold">
+                  all TSO courses
+                </a>
+                .
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={resourceSeo.matchedCourse.href}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF6B1A] hover:bg-[#e55a0e] text-white text-xs font-bold transition-colors"
+                >
+                  <span>{resourceSeo.matchedCourse.title}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="/contact"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-white/20 hover:border-[#14B8A6] text-white text-xs font-bold transition-colors"
+                >
+                  <span>Free Demo</span>
+                </a>
+              </div>
             </div>
           </aside>
         </div>

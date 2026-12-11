@@ -13,12 +13,14 @@ const footerLinks = [
       { label: 'About Us', href: '/about' },
       { label: 'Courses', href: '/courses' },
       { label: 'Career Guidance', href: '/career-guidance' },
+      { label: 'Careers', href: '/careers' },
       { label: 'Contact Us', href: '/contact' },
     ],
   },
   {
     heading: 'Resources',
     links: [
+      { label: 'All Resources', href: '/resources' },
       { label: 'Knowledge Hub', href: '/resources/knowledge-hub' },
       { label: 'Learning Lab', href: '/resources/learning-lab' },
       { label: 'AI Discovery', href: '/resources/ai-discovery' },
@@ -40,7 +42,7 @@ export default function Footer() {
             <AnimatedLogo forceLight imgClassName="h-10 sm:h-11" />
           </a>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
-            A skill development institute helping learners build practical knowledge for today's digital and professional world.
+            A practical IT &amp; computer training institute in Greater Noida West serving Noida students with spoken English, coding, digital marketing, and AI tools skills.
           </p>
           {/* Socials */}
           <div className="flex items-center gap-2.5 sm:gap-3 pt-0.5">
@@ -127,8 +129,8 @@ export default function Footer() {
               Terms
             </a>
             <span>•</span>
-            <a href="https://talentshapersorbit.in" className="hover:text-slate-300 transition-colors">
-              talentshapersorbit.in
+            <a href="https://talentshapersorbit.com/" className="hover:text-slate-300 transition-colors">
+              talentshapersorbit.com
             </a>
           </div>
         </div>

@@ -21,7 +21,12 @@ import {
 import { getCourseBySlug } from '../data/coursesData';
 import { useCourses } from '../hooks/useCourses';
 import { useSeo } from '../hooks/useSeo';
-import { getCourseSeo, buildCourseSchema } from '../data/seoData';
+import {
+  getCourseSeo,
+  getCourseRelatedResources,
+  CANONICAL_ORIGIN,
+  buildCourseSchema,
+} from '../data/seoData';
 import { courseIconMap, courseThemeStyles } from './courseHelpers';
 import { leadsApi } from '../services/api';
 
@@ -30,8 +35,12 @@ export default function CourseDetailPage({ slug }) {
   const course = courses.find((c) => c.slug === slug) || getCourseBySlug(slug);
 
   const seo = useMemo(() => getCourseSeo(slug, course), [slug, course]);
+  const relatedResources = useMemo(
+    () => getCourseRelatedResources(course?.slug),
+    [course?.slug]
+  );
   const courseSchema = useMemo(
-    () => (course ? buildCourseSchema(course, seo, window.location.origin) : null),
+    () => (course ? buildCourseSchema(course, seo, CANONICAL_ORIGIN) : null),
     [course, seo]
   );
 
@@ -213,7 +222,7 @@ export default function CourseDetailPage({ slug }) {
                 <div className="rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-slate-900 aspect-[16/10]">
                   <img
                     src={course.image}
-                    alt={`${seo.focusKeyword} — ${course.title} at Talent Shaper's Orbit`}
+                    alt={`${seo.focusKeyword} and ${seo.secondaryKeyword || course.title} — Talent Shaper's Orbit`}
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"
@@ -234,17 +243,29 @@ export default function CourseDetailPage({ slug }) {
             {/* Overview */}
             <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm">
               <h2 className="text-xl sm:text-2xl font-extrabold text-[#101827] dark:text-white">
-                Course Overview — {seo.focusKeyword}
+                {seo.focusKeyword} — Overview
               </h2>
               <p className="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">
-                {course.overview} Available in live online and offline classroom batches at Tech Zone 4, Greater Noida West.
+                {course.overview} Whether you are searching for a practical{' '}
+                <strong className="font-semibold text-[#101827] dark:text-white">
+                  {seo.secondaryKeyword || course.title}
+                </strong>{' '}
+                or attending live sessions at Tech Zone 4, Greater Noida West, you get small-batch mentorship and hands-on guidance. Need help comparing tracks? Visit{' '}
+                <a href="/career-guidance" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">
+                  Career Guidance
+                </a>{' '}
+                or browse free study materials in the{' '}
+                <a href="/resources" className="font-semibold text-[#F97316] hover:underline">
+                  TSO Resources Hub
+                </a>
+                .
               </p>
 
               {/* What You'll Learn */}
               {highlights.length > 0 && (
                 <>
                   <h3 className="mt-7 text-lg font-bold text-[#101827] dark:text-white">
-                    What You&apos;ll Learn
+                    What Will You Learn in This Course?
                   </h3>
                   <ul className="mt-4 grid grid-cols-1 gap-3">
                     {highlights.map((item) => (
@@ -263,7 +284,7 @@ export default function CourseDetailPage({ slug }) {
               {tools.length > 0 && (
                 <>
                   <h3 className="mt-7 text-lg font-bold text-[#101827] dark:text-white">
-                    Tools &amp; Skills Covered
+                    Which Tools &amp; Skills Are Covered?
                   </h3>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {tools.map((tool) => (
@@ -285,7 +306,7 @@ export default function CourseDetailPage({ slug }) {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-extrabold text-[#101827] dark:text-white">
-                      Structured Curriculum
+                      What Is the Curriculum for {seo.secondaryKeyword || course.title}?
                     </h2>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                       Step-by-step modules with practical assignments and projects
@@ -304,53 +325,57 @@ export default function CourseDetailPage({ slug }) {
                         key={mod.module || idx}
                         className="rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden bg-slate-50/50 dark:bg-[#0F172A]/60"
                       >
-                        <button
-                          type="button"
-                          onClick={() => toggleModule(idx)}
-                          aria-expanded={isOpen}
-                          className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
-                        >
-                          <div className="flex items-start sm:items-center gap-3 min-w-0">
-                            <span className="px-2.5 py-1 rounded-lg bg-[#14B8A6]/15 text-[#0D9488] dark:text-[#14B8A6] text-xs font-bold flex-shrink-0">
-                              {mod.module}
-                            </span>
-                            <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white leading-snug">
-                              {mod.title}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-3 flex-shrink-0">
-                            <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400">
-                              {mod.duration}
-                            </span>
-                            <ChevronDown
-                              className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
-                                isOpen ? 'rotate-180 text-[#14B8A6]' : ''
-                              }`}
-                            />
-                          </div>
-                        </button>
+                        <h3 className="m-0">
+                          <button
+                            type="button"
+                            onClick={() => toggleModule(idx)}
+                            aria-expanded={isOpen}
+                            className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                          >
+                            <div className="flex items-start sm:items-center gap-3 min-w-0">
+                              <span className="px-2.5 py-1 rounded-lg bg-[#14B8A6]/15 text-[#0D9488] dark:text-[#14B8A6] text-xs font-bold flex-shrink-0">
+                                {mod.module}
+                              </span>
+                              <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white leading-snug">
+                                {mod.title}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-3 flex-shrink-0">
+                              <span className="hidden sm:inline text-xs font-medium text-slate-500 dark:text-slate-400">
+                                {mod.duration}
+                              </span>
+                              <ChevronDown
+                                className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                                  isOpen ? 'rotate-180 text-[#14B8A6]' : ''
+                                }`}
+                              />
+                            </div>
+                          </button>
+                        </h3>
 
-                        {isOpen && (
-                          <div className="px-5 pb-5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 bg-white dark:bg-[#151F32]">
-                            <ul className="mt-3 space-y-2">
-                              {(mod.topics || []).map((topic) => (
-                                <li
-                                  key={topic}
-                                  className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
-                                >
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#14B8A6] mt-2 flex-shrink-0" />
-                                  <span>{topic}</span>
-                                </li>
-                              ))}
-                            </ul>
-                            {mod.project && (
-                              <div className="mt-4 inline-flex items-start gap-2 px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-[#F97316]/10 border border-orange-200/70 dark:border-[#F97316]/25 text-xs font-semibold text-[#EA580C] dark:text-[#F97316] max-w-full">
-                                <Sparkles className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-                                <span>Hands-on Project: {mod.project}</span>
-                              </div>
-                            )}
-                          </div>
-                        )}
+                        <div
+                          className={`px-5 pb-5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 bg-white dark:bg-[#151F32] ${
+                            isOpen ? 'block' : 'hidden'
+                          }`}
+                        >
+                          <ul className="mt-3 space-y-2">
+                            {(mod.topics || []).map((topic) => (
+                              <li
+                                key={topic}
+                                className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#14B8A6] mt-2 flex-shrink-0" />
+                                <span>{topic}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          {mod.project && (
+                            <div className="mt-4 inline-flex items-start gap-2 px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-[#F97316]/10 border border-orange-200/70 dark:border-[#F97316]/25 text-xs font-semibold text-[#EA580C] dark:text-[#F97316] max-w-full">
+                              <Sparkles className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                              <span>Hands-on Project: {mod.project}</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -367,9 +392,9 @@ export default function CourseDetailPage({ slug }) {
                       <div className="p-2 rounded-lg bg-teal-50 dark:bg-[#14B8A6]/15 text-[#14B8A6]">
                         <Users className="w-5 h-5" />
                       </div>
-                      <h3 className="text-lg font-extrabold text-[#101827] dark:text-white">
-                        Who Is This For?
-                      </h3>
+                      <h2 className="text-lg font-extrabold text-[#101827] dark:text-white">
+                        Who Should Join This Course?
+                      </h2>
                     </div>
                     <ul className="space-y-3">
                       {whoIsThisFor.map((item) => (
@@ -391,9 +416,9 @@ export default function CourseDetailPage({ slug }) {
                       <div className="p-2 rounded-lg bg-orange-50 dark:bg-[#F97316]/15 text-[#F97316]">
                         <Briefcase className="w-5 h-5" />
                       </div>
-                      <h3 className="text-lg font-extrabold text-[#101827] dark:text-white">
-                        Career Outcomes
-                      </h3>
+                      <h2 className="text-lg font-extrabold text-[#101827] dark:text-white">
+                        What Career Roles Can You Prepare For?
+                      </h2>
                     </div>
                     <ul className="space-y-3">
                       {careerOutcomes.map((role) => (
@@ -411,13 +436,68 @@ export default function CourseDetailPage({ slug }) {
               </div>
             )}
 
+            {/* Instruction, Mentorship & Related Blogs */}
+            <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-6">
+              <div>
+                <h2 className="text-xl font-extrabold text-[#101827] dark:text-white">
+                  Who Teaches {course.title} &amp; How Are Classes Delivered?
+                </h2>
+                <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Sessions are led by the{' '}
+                  <strong className="font-semibold text-[#101827] dark:text-white">
+                    {course.facultyTeam || 'TSO Academic Faculty'}
+                  </strong>{' '}
+                  at Talent Shaper&apos;s Orbit in <strong className="font-semibold text-[#101827] dark:text-white">Tech Zone 4, Greater Noida West</strong> and live online for Noida and remote learners. Every batch follows practical demonstrations, guided exercises, doubt clearing, and a{' '}
+                  <a href="/contact" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">
+                    2-day free live demo class
+                  </a>{' '}
+                  before enrollment. Learn more{' '}
+                  <a href="/about" className="font-semibold text-[#F97316] hover:underline">
+                    about our training approach
+                  </a>{' '}
+                  or explore{' '}
+                  <a href="/careers" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">
+                    teaching careers at TSO
+                  </a>
+                  .
+                </p>
+              </div>
+
+              {relatedResources.length > 0 && (
+                <div className="pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                  <h3 className="text-base font-extrabold text-[#101827] dark:text-white">
+                    Helpful Blogs, Tutorials &amp; Practice Guides for {course.title}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {relatedResources.map((res) => (
+                      <a
+                        key={res.href}
+                        href={res.href}
+                        className="group flex items-start justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#0F172A]/70 border border-slate-200/80 dark:border-slate-700/80 hover:border-[#14B8A6] transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#14B8A6]">
+                            {res.typeLabel}
+                          </span>
+                          <p className="mt-0.5 text-xs sm:text-sm font-bold text-[#101827] dark:text-white group-hover:text-[#0D9488] dark:group-hover:text-[#14B8A6] leading-snug">
+                            {res.title}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#F97316] flex-shrink-0 mt-1" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* FAQs */}
             {faqs.length > 0 && (
               <div className="bg-white dark:bg-[#151F32] rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm">
                 <div className="flex items-center gap-2.5 mb-5">
                   <HelpCircle className="w-5 h-5 text-[#14B8A6]" />
                   <h2 className="text-xl font-extrabold text-[#101827] dark:text-white">
-                    Frequently Asked Questions
+                    Frequently Asked Questions About {course.title}
                   </h2>
                 </div>
                 <div className="space-y-3">
@@ -428,26 +508,30 @@ export default function CourseDetailPage({ slug }) {
                         key={faq.q}
                         className="rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-hidden"
                       >
-                        <button
-                          type="button"
-                          onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                          aria-expanded={isOpen}
-                          className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left bg-slate-50/60 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                        <h3 className="m-0">
+                          <button
+                            type="button"
+                            onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                            aria-expanded={isOpen}
+                            className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left bg-slate-50/60 dark:bg-[#0F172A]/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
+                          >
+                            <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white">
+                              {faq.q}
+                            </span>
+                            <ChevronDown
+                              className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
+                                isOpen ? 'rotate-180 text-[#14B8A6]' : ''
+                              }`}
+                            />
+                          </button>
+                        </h3>
+                        <div
+                          className={`px-5 py-4 text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-[#151F32] border-t border-slate-200/70 dark:border-slate-700/70 ${
+                            isOpen ? 'block' : 'hidden'
+                          }`}
                         >
-                          <span className="font-bold text-sm sm:text-base text-[#101827] dark:text-white">
-                            {faq.q}
-                          </span>
-                          <ChevronDown
-                            className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
-                              isOpen ? 'rotate-180 text-[#14B8A6]' : ''
-                            }`}
-                          />
-                        </button>
-                        {isOpen && (
-                          <div className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-[#151F32] border-t border-slate-200/70 dark:border-slate-700/70">
-                            {faq.a}
-                          </div>
-                        )}
+                          {faq.a}
+                        </div>
                       </div>
                     );
                   })}
@@ -464,9 +548,9 @@ export default function CourseDetailPage({ slug }) {
                 <span className="text-xs font-bold uppercase tracking-wider text-[#14B8A6]">
                   Book a Free Demo Session
                 </span>
-                <h3 className="mt-1 text-xl font-extrabold text-[#101827] dark:text-white">
+                <p className="mt-1 text-xl font-extrabold text-[#101827] dark:text-white">
                   Enroll or Request Syllabus
-                </h3>
+                </p>
                 <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                   Get batch timings, fee structure, and a 1-on-1 career counselling call.
                 </p>
@@ -609,7 +693,7 @@ export default function CourseDetailPage({ slug }) {
                   <div className="h-36 w-full overflow-hidden bg-slate-900">
                     <img
                       src={rel.image}
-                      alt={rel.title}
+                      alt={`${rel.title} in Greater Noida West & Noida — Talent Shaper's Orbit`}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

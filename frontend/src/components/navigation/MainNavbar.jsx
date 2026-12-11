@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useRef, useEffect } from 'react';
 import { ChevronDown, Menu, ArrowRight, Sun, Moon } from 'lucide-react';
-import CoursesMegaMenu from './CoursesMegaMenu';
-import ResourcesMegaMenu from './ResourcesMegaMenu';
 import AnimatedLogo from '../common/AnimatedLogo';
 import { useTheme } from '../../hooks/useTheme';
+
+const CoursesMegaMenu = lazy(() => import('./CoursesMegaMenu'));
+const ResourcesMegaMenu = lazy(() => import('./ResourcesMegaMenu'));
 
 export default function MainNavbar({
   currentPath = '/',
@@ -244,19 +245,27 @@ export default function MainNavbar({
         </div>
       </div>
 
-      {/* Mega Menus Container */}
-      <CoursesMegaMenu
-        isOpen={activeMenu === 'courses'}
-        onClose={() => setActiveMenu(null)}
-        cardRef={activeMenu === 'courses' ? megaCardRef : undefined}
-        onCardLeave={handleCardLeave}
-      />
-      <ResourcesMegaMenu
-        isOpen={activeMenu === 'resources'}
-        onClose={() => setActiveMenu(null)}
-        cardRef={activeMenu === 'resources' ? megaCardRef : undefined}
-        onCardLeave={handleCardLeave}
-      />
+      {/* Mega Menus Container (loaded on demand) */}
+      {activeMenu === 'courses' && (
+        <Suspense fallback={null}>
+          <CoursesMegaMenu
+            isOpen
+            onClose={() => setActiveMenu(null)}
+            cardRef={megaCardRef}
+            onCardLeave={handleCardLeave}
+          />
+        </Suspense>
+      )}
+      {activeMenu === 'resources' && (
+        <Suspense fallback={null}>
+          <ResourcesMegaMenu
+            isOpen
+            onClose={() => setActiveMenu(null)}
+            cardRef={megaCardRef}
+            onCardLeave={handleCardLeave}
+          />
+        </Suspense>
+      )}
     </nav>
   );
 }

@@ -9,7 +9,11 @@ import {
 } from 'lucide-react';
 import { resourcesApi } from '../../services/api';
 import { useSeo } from '../../hooks/useSeo';
-import { RESOURCES_LANDING_SEO } from '../../data/seoData';
+import {
+  RESOURCES_LANDING_SEO,
+  CANONICAL_ORIGIN,
+  buildBreadcrumbSchema,
+} from '../../data/seoData';
 import {
   HUB_ICON_MAP,
   RESOURCE_HUBS,
@@ -56,14 +60,32 @@ export default function ResourcesLandingPage() {
   const resourcesSchema = useMemo(
     () => ({
       '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      name: RESOURCES_LANDING_SEO.focusKeyword,
-      description: RESOURCES_LANDING_SEO.description,
-      url: `${window.location.origin}/resources`,
-      audience: {
-        '@type': 'EducationalAudience',
-        educationalRole: 'student',
-      },
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: RESOURCES_LANDING_SEO.title,
+          description: RESOURCES_LANDING_SEO.description,
+          keywords: RESOURCES_LANDING_SEO.keywords,
+          url: `${CANONICAL_ORIGIN}/resources`,
+          audience: {
+            '@type': 'EducationalAudience',
+            educationalRole: 'student',
+          },
+          publisher: {
+            '@type': 'EducationalOrganization',
+            '@id': `${CANONICAL_ORIGIN}/#organization`,
+            name: "Talent Shaper's Orbit",
+            url: CANONICAL_ORIGIN,
+          },
+        },
+        buildBreadcrumbSchema(
+          [
+            { name: 'Home', path: '/' },
+            { name: 'Resources', path: '/resources' },
+          ],
+          CANONICAL_ORIGIN
+        ),
+      ],
     }),
     []
   );
@@ -321,7 +343,19 @@ export default function ResourcesLandingPage() {
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-[#263244] dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              Free student study guides, step-by-step tutorials, curated AI tools, articles, and practice sheets to build real skills across technology, marketing, creativity, and languages.
+              Free student study guides, step-by-step tutorials, curated AI tools, blogs, and practice sheets from our{' '}
+              <a href="/courses" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">
+                Training Institute in Greater Noida West
+              </a>{' '}
+              &amp; Noida covering{' '}
+              <a href="/courses/english-language" className="font-semibold text-[#FF6B1A] hover:underline">
+                Spoken English
+              </a>
+              ,{' '}
+              <a href="/courses/basic-computer" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">
+                Computer Education
+              </a>
+              , coding, AI, and marketing.
             </p>
 
             {/* Functional Search Bar */}

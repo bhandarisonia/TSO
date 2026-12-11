@@ -13,7 +13,7 @@ import {
 import { courseCategories } from '../data/coursesData';
 import { useCourses } from '../hooks/useCourses';
 import { useSeo } from '../hooks/useSeo';
-import { COURSES_PAGE_SEO, buildCoursesCatalogSchema } from '../data/seoData';
+import { COURSES_PAGE_SEO, CANONICAL_ORIGIN, buildCoursesCatalogSchema } from '../data/seoData';
 import { courseIconMap, courseThemeStyles } from './courseHelpers';
 
 export default function CoursesPage() {
@@ -29,7 +29,7 @@ export default function CoursesPage() {
   );
 
   const catalogSchema = useMemo(
-    () => buildCoursesCatalogSchema(window.location.origin, catalogCourses),
+    () => buildCoursesCatalogSchema(CANONICAL_ORIGIN, catalogCourses),
     [catalogCourses]
   );
 
@@ -70,16 +70,20 @@ export default function CoursesPage() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#14B8A6] mb-5">
               <Layers className="w-3.5 h-3.5" />
-              <span>TSO Career &amp; Skill Programs</span>
+              <span>IT &amp; Computer Training Institute • Noida &amp; Tech Zone 4</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-              Professional Courses in{' '}
-              <span className="text-[#14B8A6]">Greater Noida</span>
+              IT &amp; Skill Courses in{' '}
+              <span className="text-[#14B8A6]">Greater Noida West</span>
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-              Explore practical, mentor-led career courses in AI Tools Training, Web Development,
-              Digital Marketing, Basic Computer Skills, Creative Design, and Spoken Languages in Greater Noida West.
+              Explore mentor-led courses in Greater Noida West &amp; Noida across{' '}
+              <a href="/courses/ai-tools" className="text-[#14B8A6] hover:underline font-semibold">AI Tools</a>,{' '}
+              <a href="/courses/software-development" className="text-[#14B8A6] hover:underline font-semibold">Web Development</a>,{' '}
+              <a href="/courses/digital-marketing" className="text-[#F97316] hover:underline font-semibold">Digital Marketing</a>,{' '}
+              <a href="/courses/basic-computer" className="text-[#14B8A6] hover:underline font-semibold">Computer Classes</a>, Creative Design, and{' '}
+              <a href="/courses/english-language" className="text-[#F97316] hover:underline font-semibold">Spoken English</a>, French &amp; German.
             </p>
 
             {/* Quick Stats */}
@@ -202,7 +206,7 @@ export default function CoursesPage() {
                     >
                       <img
                         src={course.image}
-                        alt={`${course.title} — ${COURSES_PAGE_SEO.focusKeyword} at Talent Shaper's Orbit`}
+                        alt={`${course.title} in Greater Noida West and Noida — Talent Shaper's Orbit`}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -288,6 +292,65 @@ export default function CoursesPage() {
         )}
       </section>
 
+      {/* ── Learning Experience & Internal Links Strip ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+        <div className="rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/80 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#14B8A6]">
+                Why Study at TSO Greater Noida West
+              </span>
+              <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#101827] dark:text-white">
+                How Our Skill &amp; Career Courses Help You Grow
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+              <a href="/about" className="text-[#14B8A6] hover:underline">
+                About TSO
+              </a>
+              <a href="/resources" className="text-[#F97316] hover:underline">
+                Free Resources Hub
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="rounded-xl bg-[#F5F7FA] dark:bg-[#0B1221] border border-slate-200/70 dark:border-slate-800 p-5 space-y-2">
+              <h3 className="text-base font-extrabold text-[#101827] dark:text-white">
+                Practical Tool &amp; Project Labs
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Practice real workflows in AI tools, coding, Excel, SEO, graphic design, and spoken communication with mentor feedback.
+              </p>
+            </div>
+            <div className="rounded-xl bg-[#F5F7FA] dark:bg-[#0B1221] border border-slate-200/70 dark:border-slate-800 p-5 space-y-2">
+              <h3 className="text-base font-extrabold text-[#101827] dark:text-white">
+                2-Day Free Demo Before Enrolling
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Attend two live online or Tech Zone 4 classroom sessions first, or{' '}
+                <a href="/career-guidance" className="font-bold text-[#14B8A6] hover:underline">
+                  explore career guidance
+                </a>{' '}
+                to compare programs.
+              </p>
+            </div>
+            <div className="rounded-xl bg-[#F5F7FA] dark:bg-[#0B1221] border border-slate-200/70 dark:border-slate-800 p-5 space-y-2">
+              <h3 className="text-base font-extrabold text-[#101827] dark:text-white">
+                Study Guides &amp; Batch Flexibility
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Review downloadable notes from our{' '}
+                <a href="/resources/skill-guides" className="font-bold text-[#F97316] hover:underline">
+                  Skill Guides library
+                </a>{' '}
+                across weekday and weekend morning or evening slots.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Career Counselling CTA Banner ── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="relative rounded-2xl bg-gradient-to-r from-[#101827] via-[#172338] to-[#0F2A33] p-8 sm:p-10 text-white overflow-hidden border border-slate-800">
@@ -305,7 +368,13 @@ export default function CoursesPage() {
                 learning track based on your background and career plans.
               </p>
             </div>
-            <div className="flex-shrink-0">
+            <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+              <a
+                href="/career-guidance"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-sm transition-all"
+              >
+                <span>Compare Career Paths</span>
+              </a>
               <a
                 href="/#lead-form"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white font-bold text-sm shadow-lg shadow-orange-500/25 transition-all"

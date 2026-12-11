@@ -17,13 +17,14 @@ const courseSlides = [
   {
     id: 'ai-tools',
     shortName: 'AI Tools',
-    courseTitle: 'AI Tools & Software Training',
-    meta: '8 Weeks • Live Online & Classroom',
+    courseTitle: 'AI Tools Training in Greater Noida West',
+    altText: 'AI Tools Training in Greater Noida West and AI Tools Course in Noida at Talent Shaper’s Orbit',
+    meta: '8 Weeks • Live Online & Classroom (Noida / Tech Zone 4)',
     headlineTop: 'Learn.',
     headlineAccent: 'Lead With AI.',
     description:
-      'Build practical skills in modern AI tools for productivity, creativity, content creation, and everyday professional workflows.',
-    ctaText: 'Explore AI Courses',
+      'Practical IT & AI tools training in Greater Noida West and Noida for ChatGPT, Gemini, Claude, prompt engineering, and workflow automation.',
+    ctaText: 'Explore AI Tools Course',
     ctaHref: '/courses/ai-tools',
     image: courseImagesBySlug['ai-tools'],
     icon: Bot,
@@ -32,13 +33,14 @@ const courseSlides = [
   {
     id: 'software-dev',
     shortName: 'IT & Dev',
-    courseTitle: 'IT & Software Development',
-    meta: '24 Weeks • Full-Stack Engineering',
+    courseTitle: 'Web Development Course in Greater Noida West',
+    altText: 'Web Development Course in Greater Noida West and Web Designing Course in Noida at TSO',
+    meta: '24 Weeks • Full-Stack & Web Designing Track',
     headlineTop: 'Code Future.',
     headlineAccent: 'Build Apps.',
     description:
-      'Explore programming, full-stack web engineering, and the core technologies behind modern digital products.',
-    ctaText: 'Explore IT Courses',
+      'Hands-on IT & web development course in Greater Noida West & Noida covering React, JavaScript, Node.js, Python, and responsive web designing.',
+    ctaText: 'Explore Web Dev Course',
     ctaHref: '/courses/software-development',
     image: courseImagesBySlug['software-development'],
     icon: Code2,
@@ -48,13 +50,14 @@ const courseSlides = [
     id: 'digital-marketing',
     shortName: 'Digital Marketing',
     mobileShortName: 'Marketing',
-    courseTitle: 'Digital Marketing',
-    meta: '12 Weeks • SEO, Ads & Analytics',
+    courseTitle: 'Digital Marketing Course in Greater Noida West',
+    altText: 'Digital Marketing Course in Greater Noida West and Digital Marketing Institute in Noida',
+    meta: '12 Weeks • SEO, Google Ads & Analytics',
     headlineTop: 'Drive Growth.',
     headlineAccent: 'Win Online.',
     description:
-      'Learn SEO, social media marketing, Google Ads, Meta Ads, and measurable digital growth strategies.',
-    ctaText: 'Explore Marketing',
+      'Career-focused digital marketing training in Greater Noida West and Noida covering SEO, Google Ads, Meta Ads, content strategy, and GA4.',
+    ctaText: 'Explore Marketing Course',
     ctaHref: '/courses/digital-marketing',
     image: courseImagesBySlug['digital-marketing'],
     icon: TrendingUp,
@@ -63,13 +66,14 @@ const courseSlides = [
   {
     id: 'creative-design',
     shortName: 'Design',
-    courseTitle: 'Graphic Design & Video Editing',
+    courseTitle: 'Graphic Design & Video Editing in Greater Noida West',
+    altText: 'Graphic Design and Video Editing Course in Greater Noida West & Noida at TSO',
     meta: '16 Weeks • Studio Portfolio Track',
     headlineTop: 'Craft Ideas.',
     headlineAccent: 'Design Bold.',
     description:
-      'Turn concepts into compelling visual stories through graphic design, UI layouts, and professional video editing.',
-    ctaText: 'Explore Design',
+      'Creative graphic design, Figma UI designing, and Premiere Pro video editing training for students in Greater Noida West and Noida.',
+    ctaText: 'Explore Design Course',
     ctaHref: '/courses/graphic-video-design',
     image: courseImagesBySlug['graphic-video-design'],
     icon: Palette,
@@ -78,13 +82,14 @@ const courseSlides = [
   {
     id: 'languages',
     shortName: 'Languages',
-    courseTitle: 'English, French & German',
-    meta: '10–12 Weeks • CEFR & Corporate Fluency',
+    courseTitle: 'Spoken English, French & German Classes in Greater Noida West',
+    altText: 'Spoken English Classes in Greater Noida West, French and German Language Course in Noida',
+    meta: '10–12 Weeks • Spoken English, DELF & Goethe',
     headlineTop: 'Speak Free.',
     headlineAccent: 'Go Global.',
     description:
-      'Develop confident communication skills through structured English, French, and German language learning programs.',
-    ctaText: 'Explore Languages',
+      'Interactive spoken English classes in Greater Noida West plus French and German language courses in Noida — online and Tech Zone 4 classroom.',
+    ctaText: 'Explore Language Classes',
     ctaHref: '/courses/language',
     image: courseImagesBySlug.language,
     icon: Globe2,
@@ -116,7 +121,8 @@ function HeroAnimatedNetwork({ mouse, isDark }) {
     }
     const ctx = canvas.getContext('2d');
 
-    let animId;
+    let animId = 0;
+    let isVisible = true;
     let w = (canvas.width = canvas.offsetWidth);
     let h = (canvas.height = canvas.offsetHeight);
 
@@ -138,6 +144,10 @@ function HeroAnimatedNetwork({ mouse, isDark }) {
     window.addEventListener('resize', handleResize);
 
     const draw = () => {
+      if (!isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
       ctx.clearRect(0, 0, w, h);
       const dark = darkRef.current;
       const mx = (mouseRef.current.x + 0.5) * w;
@@ -187,9 +197,27 @@ function HeroAnimatedNetwork({ mouse, isDark }) {
       animId = requestAnimationFrame(draw);
     };
 
+    const startLoop = () => {
+      if (!animId && isVisible && !document.hidden) {
+        animId = requestAnimationFrame(draw);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startLoop();
+      },
+      { threshold: 0 }
+    );
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', startLoop);
+
     draw();
     return () => {
       cancelAnimationFrame(animId);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', startLoop);
       window.removeEventListener('resize', handleResize);
     };
   }, []);
@@ -355,14 +383,13 @@ export default function HeroSection() {
             <div key={current.id} className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-2 sm:space-y-3.5 2xl:space-y-4 animate-fade-up">
               <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-orange-200 dark:border-orange-500/30 bg-orange-50/90 dark:bg-orange-500/10 text-[10px] sm:text-[11px] font-bold tracking-[0.06em] sm:tracking-[0.12em] uppercase text-[#EA580C] dark:text-[#F97316]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#F97316] animate-pulse" />
-                Computer Institute in Greater Noida West
+                IT &amp; Computer Training Institute • Noida &amp; Tech Zone 4
               </div>
 
-              <h1 className="text-[clamp(1.6rem,7vw,2.1rem)] sm:text-4xl lg:text-[2.65rem] xl:text-[3.1rem] 2xl:text-[3.85rem] font-extrabold tracking-tight leading-[1.1] sm:leading-[1.06] text-[#101827] dark:text-white">
-                {current.headlineTop}{' '}
-                <br className="hidden sm:block" />
+              <h1 className="text-[clamp(1.5rem,6.3vw,2.05rem)] sm:text-4xl lg:text-[2.5rem] xl:text-[2.95rem] font-extrabold tracking-tight leading-[1.12] sm:leading-[1.08] text-[#101827] dark:text-white">
+                Training Institute in{' '}
                 <span className="relative inline-block text-[#F97316]">
-                  {current.headlineAccent}
+                  Greater Noida West
                   <svg
                     className="absolute -bottom-1 sm:-bottom-1.5 left-0 w-full h-2 sm:h-3 text-[#14B8A6]/45"
                     viewBox="0 0 220 12"
@@ -379,6 +406,10 @@ export default function HeroSection() {
                   </svg>
                 </span>
               </h1>
+
+              <p className="text-sm sm:text-lg font-extrabold tracking-tight text-[#0D9488] dark:text-[#14B8A6]">
+                {current.headlineTop} {current.headlineAccent}
+              </p>
 
               <p className="hidden sm:block text-sm sm:text-base 2xl:text-lg text-[#263244]/85 dark:text-slate-300 leading-relaxed max-w-xl 2xl:max-w-2xl">
                 {current.description}
@@ -498,7 +529,7 @@ export default function HeroSection() {
                 <img
                   key={current.id}
                   src={current.image}
-                  alt={`${current.courseTitle} — Computer Institute in Greater Noida West`}
+                  alt={current.altText || `${current.courseTitle} at Talent Shaper's Orbit`}
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
@@ -513,9 +544,9 @@ export default function HeroSection() {
                     <CurrentIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-xs sm:text-base font-extrabold text-[#101827] dark:text-white truncate">
+                    <p className="text-xs sm:text-base font-extrabold text-[#101827] dark:text-white truncate">
                       {current.courseTitle}
-                    </h2>
+                    </p>
                     <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
                       {current.meta}
                     </p>

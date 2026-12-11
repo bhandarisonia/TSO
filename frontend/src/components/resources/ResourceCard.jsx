@@ -122,7 +122,7 @@ export default function ResourceCard({ resource }) {
           {imageSrc ? (
             <img
               src={imageSrc}
-              alt={resource.title}
+              alt={`${resource.title} — ${resource.focusKeyword || resource.category} | Talent Shaper's Orbit`}
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
@@ -215,7 +215,7 @@ export default function ResourceCard({ resource }) {
           <a href={detailHref} className="block h-44 overflow-hidden bg-slate-100 dark:bg-slate-900">
             <img
               src={imageSrc}
-              alt={resource.title}
+              alt={`${resource.title} — ${resource.focusKeyword || resource.category} | Talent Shaper's Orbit`}
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
@@ -303,7 +303,7 @@ export default function ResourceCard({ resource }) {
         {imageSrc ? (
           <img
             src={imageSrc}
-            alt={resource.title}
+            alt={`${resource.title} — ${resource.focusKeyword || resource.category} | Talent Shaper's Orbit`}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"

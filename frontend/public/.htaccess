@@ -2,6 +2,17 @@
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
+  RewriteRule ^_prerender/ - [L]
+
+  # Serve pre-rendered HTML for clean public routes without trailing-slash redirects
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteCond %{REQUEST_URI} !^/uploads/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/_prerender/$1.html -f
+  RewriteRule ^(.+?)/?$ /_prerender/$1.html [L]
+
+  # Fallback to SPA entry for dynamic routes and admin
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
@@ -11,7 +22,7 @@
   <FilesMatch "\.(webp|jpg|jpeg|png|svg|woff2|js|css)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "index\.html$">
+  <FilesMatch "\.(html)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 </IfModule>

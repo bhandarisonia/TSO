@@ -29,7 +29,11 @@ import {
 import { useSeo } from '../hooks/useSeo';
 import { courseImagesBySlug } from '../data/courseImages';
 import { TSO_CONTACT, getWhatsAppHref } from '../data/contactInfo';
-import { CAREER_GUIDANCE_SEO } from '../data/seoData';
+import {
+  CAREER_GUIDANCE_SEO,
+  CANONICAL_ORIGIN,
+  buildBreadcrumbSchema,
+} from '../data/seoData';
 import { WhatsAppIcon } from '../components/common/FloatingContactButtons';
 import { leadsApi } from '../services/api';
 
@@ -52,7 +56,7 @@ const careerTracks = [
     courseTitle: 'AI Tools & Software Training',
     courseHref: '/courses/ai-tools',
     duration: '8 Weeks',
-    image: courseImagesBySlug['basic-computer'],
+    image: courseImagesBySlug['ai-tools'],
     roles: ['AI Productivity Specialist', 'Prompt Engineer', 'Automation Assistant'],
     tools: ['ChatGPT', 'Claude', 'Gemini', 'Zapier'],
     focus: 'Structured prompting, research workflows, AI content creation, and no-code automation.',
@@ -211,19 +215,31 @@ export default function CareerGuidancePage() {
   const guidanceSchema = useMemo(
     () => ({
       '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name: CAREER_GUIDANCE_SEO.focusKeyword,
-      description: CAREER_GUIDANCE_SEO.description,
-      url: `${window.location.origin}/career-guidance`,
-      mainEntity: {
-        '@type': 'Service',
-        name: CAREER_GUIDANCE_SEO.focusKeyword,
-        areaServed: 'Greater Noida West',
-        provider: {
-          '@type': 'EducationalOrganization',
-          name: "Talent Shaper's Orbit",
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: CAREER_GUIDANCE_SEO.title,
+          description: CAREER_GUIDANCE_SEO.description,
+          url: `${CANONICAL_ORIGIN}/career-guidance`,
+          mainEntity: {
+            '@type': 'Service',
+            name: CAREER_GUIDANCE_SEO.focusKeyword,
+            areaServed: ['Greater Noida West', 'Noida', 'Tech Zone 4'],
+            provider: {
+              '@type': 'EducationalOrganization',
+              '@id': `${CANONICAL_ORIGIN}/#organization`,
+              name: "Talent Shaper's Orbit",
+            },
+          },
         },
-      },
+        buildBreadcrumbSchema(
+          [
+            { name: 'Home', path: '/' },
+            { name: 'Career Guidance', path: '/career-guidance' },
+          ],
+          CANONICAL_ORIGIN
+        ),
+      ],
     }),
     []
   );
@@ -331,12 +347,12 @@ export default function CareerGuidancePage() {
               </div>
 
               <h1 className="text-[1.45rem] sm:text-3xl xl:text-4xl font-black tracking-tight leading-[1.15] sm:leading-[1.12] text-[#101827] dark:text-white">
-                Career Guidance for Students in{' '}
-                <span className="text-[#F97316]">Greater Noida</span>
+                Career Guidance in{' '}
+                <span className="text-[#F97316]">Greater Noida West</span>
               </h1>
 
               <p className="hidden sm:block text-sm text-[#263244]/85 dark:text-slate-300 leading-relaxed max-w-xl">
-                Compare career pathways across AI tools, web development, digital marketing, creative design, and spoken languages—guided by structured projects and honest advice in Greater Noida West.
+                Compare career pathways for Greater Noida West &amp; Noida learners across AI tools, web development, digital marketing, basic computers, creative design, and spoken English, French &amp; German.
               </p>
 
               <div className="hidden sm:flex flex-wrap gap-2">
@@ -531,7 +547,7 @@ export default function CareerGuidancePage() {
                 >
                   <img
                     src={track.image}
-                    alt={track.title}
+                    alt={`${track.title} in Greater Noida West and Noida — Talent Shaper's Orbit`}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -649,7 +665,15 @@ export default function CareerGuidancePage() {
             <ShieldCheck className="w-5 h-5 text-[#14B8A6] flex-shrink-0 mt-0.5" />
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               <strong className="text-[#101827] dark:text-white">A note from TSO:</strong>{' '}
-              Career guidance at Talent Shaper&apos;s Orbit focuses on practical skill development, portfolio projects, interview preparation, and informed career choices. We do not make placement or job guarantees.
+              Career guidance at Talent Shaper&apos;s Orbit focuses on practical skill development, portfolio projects, interview preparation, and informed career choices. We do not make placement or job guarantees. You can also explore free tutorials in our{' '}
+              <a href="/resources" className="font-semibold text-[#14B8A6] hover:underline">
+                Knowledge Hub
+              </a>{' '}
+              or{' '}
+              <a href="/contact" className="font-semibold text-[#F97316] hover:underline">
+                contact admissions
+              </a>
+              .
             </p>
           </div>
         </div>

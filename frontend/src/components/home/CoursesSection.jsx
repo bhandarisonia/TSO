@@ -97,14 +97,14 @@ export default function CoursesSection() {
           <div className="max-w-xl space-y-1.5 sm:space-y-2 flex flex-col items-center sm:items-start text-center sm:text-left mx-auto sm:mx-0">
             <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-black tracking-widest uppercase text-[#14B8A6]">
               <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F97316]" />
-              Professional Courses in Greater Noida
+              IT Training Institute in Greater Noida West
             </div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-[#101827] dark:text-white leading-[1.12]">
-              One Place. Multiple Paths to{' '}
-              <span className="text-[#F97316]">Your Future.</span>
+              IT, Computer &amp; Language Courses in{' '}
+              <span className="text-[#F97316]">Greater Noida West &amp; Noida.</span>
             </h2>
             <p className="text-xs sm:text-base text-slate-600 dark:text-slate-300">
-              Practical computer institute in Greater Noida West — online and classroom batches tailored for your goals.
+              Practical <a href="/about" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">computer institute in Greater Noida West</a> offering classroom &amp; online courses for Noida and Noida Extension learners.
             </p>
           </div>
 
@@ -146,7 +146,7 @@ export default function CoursesSection() {
                 <a href={course.href} className="relative block h-44 w-full overflow-hidden bg-slate-900">
                   <img
                     src={course.image}
-                    alt={course.title}
+                    alt={`${course.title} in Greater Noida West and Noida — Talent Shaper's Orbit`}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

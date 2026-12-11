@@ -23,10 +23,13 @@ export default function ResourcesSection() {
   const [activeType, setActiveType] = useState('all');
   const [items, setItems] = useState(SAMPLE_FALLBACK_RESOURCES);
   const [statsByType, setStatsByType] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   useEffect(() => {
+    if (!inView || hasLoaded) return undefined;
     let active = true;
+    setLoading(true);
     Promise.allSettled([
       resourcesApi.getAll({ limit: 36 }),
       resourcesApi.getStats(),
@@ -43,6 +46,7 @@ export default function ResourcesSection() {
         if (statsResult.status === 'fulfilled' && statsResult.value?.countsByType) {
           setStatsByType(statsResult.value.countsByType);
         }
+        setHasLoaded(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -51,7 +55,7 @@ export default function ResourcesSection() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [inView, hasLoaded]);
 
   const visibleItems = useMemo(() => {
     const filtered =
@@ -82,7 +86,11 @@ export default function ResourcesSection() {
               <span className="text-[#F97316]">AI Tools.</span>
             </h2>
             <p className="text-xs sm:text-base text-slate-600 dark:text-slate-300">
-              Explore practical articles, step-by-step guides, AI tools, and practice worksheets—updated live from our Knowledge Hub.
+              Explore practical blogs, step-by-step tutorials, AI tools, and practice sheets from our{' '}
+              <a href="/resources/knowledge-hub" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">
+                Training Institute in Greater Noida West
+              </a>{' '}
+              &amp; Noida Knowledge Hub.
             </p>
           </div>
 

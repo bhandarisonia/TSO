@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import UtilityNavbar from './UtilityNavbar';
 import MainNavbar from './MainNavbar';
-import MobileNavigation from './MobileNavigation';
+
+const MobileNavigation = lazy(() => import('./MobileNavigation'));
 
 export default function Navbar({ currentPath = window.location.pathname || '/' }) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -9,7 +10,6 @@ export default function Navbar({ currentPath = window.location.pathname || '/' }
 
   useEffect(() => {
     const handleScroll = () => {
-      // 38-40px is the height of UtilityNavbar
       if (window.scrollY > 38) {
         setIsScrolled(true);
       } else {
@@ -30,18 +30,22 @@ export default function Navbar({ currentPath = window.location.pathname || '/' }
 
       {/* 2. Main Navbar: direct child of page flex container, sticks at top-0 */}
       <div className="sticky top-0 z-40 w-full">
-        <MainNavbar 
+        <MainNavbar
           currentPath={currentPath}
           isScrolled={isScrolled}
           onMobileMenuOpen={() => setMobileMenuOpen(true)}
         />
       </div>
 
-      {/* 3. Mobile Navigation Drawer */}
-      <MobileNavigation 
-        isOpen={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-      />
+      {/* 3. Mobile Navigation Drawer (loaded only when opened) */}
+      {mobileMenuOpen && (
+        <Suspense fallback={null}>
+          <MobileNavigation
+            isOpen={mobileMenuOpen}
+            onClose={() => setMobileMenuOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

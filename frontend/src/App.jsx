@@ -1,24 +1,25 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo } from 'react';
 import { ThemeProvider } from './hooks/useTheme';
 import { useSeo } from './hooks/useSeo';
-import { HOME_SEO, buildOrganizationSchema } from './data/seoData';
+import { HOME_SEO, CANONICAL_ORIGIN, buildOrganizationSchema } from './data/seoData';
 import { Navbar } from './components/navigation';
 import HeroSection from './components/home/HeroSection';
 import LeadFormSection from './components/home/LeadFormSection';
 import CoursesSection from './components/home/CoursesSection';
-import CourseQuizSection from './components/home/CourseQuizSection';
-import LanguageCoursesSection from './components/home/LanguageCoursesSection';
-import StudentSupportSection from './components/home/StudentSupportSection';
-import ResourcesSection from './components/home/ResourcesSection';
-import ExperienceSection from './components/home/ExperienceSection';
-import CTASection from './components/home/CTASection';
 import Footer from './components/home/Footer';
 import FloatingContactButtons from './components/common/FloatingContactButtons';
+
+const CourseQuizSection = lazy(() => import('./components/home/CourseQuizSection'));
+const LanguageCoursesSection = lazy(() => import('./components/home/LanguageCoursesSection'));
+const StudentSupportSection = lazy(() => import('./components/home/StudentSupportSection'));
+const ResourcesSection = lazy(() => import('./components/home/ResourcesSection'));
+const CTASection = lazy(() => import('./components/home/CTASection'));
 
 const CursorShine = lazy(() => import('./components/common/CursorShine'));
 const CoursesPage = lazy(() => import('./pages/CoursesPage'));
 const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage'));
 const CareerGuidancePage = lazy(() => import('./pages/CareerGuidancePage'));
+const CareersPage = lazy(() => import('./pages/CareersPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
@@ -43,7 +44,7 @@ function normalizePath(pathname) {
 
 function HomePage() {
   const organizationSchema = useMemo(
-    () => buildOrganizationSchema(window.location.origin),
+    () => buildOrganizationSchema(CANONICAL_ORIGIN),
     []
   );
 
@@ -63,23 +64,14 @@ function HomePage() {
       {/* Section 2: Courses */}
       <CoursesSection />
 
-      {/* Language Courses */}
-      <LanguageCoursesSection />
-
-      {/* Not Sure What to Learn? Interactive Course Quiz */}
-      <CourseQuizSection />
-
-      {/* What Every Student Gets: Demo Classes, Online/Offline, Downloadable Lectures & Resources */}
-      <StudentSupportSection />
-
-      {/* Dynamic Resources Hub Preview (Blogs, Tutorials, AI Tools, Guides & Practice) */}
-      <ResourcesSection />
-
-      {/* Section 6: Learning Experience */}
-      <ExperienceSection />
-
-      {/* Section 9: Final CTA */}
-      <CTASection />
+      {/* Below-the-fold Homepage Sections (Code-Split for Fast Initial Load) */}
+      <Suspense fallback={null}>
+        <LanguageCoursesSection />
+        <CourseQuizSection />
+        <StudentSupportSection />
+        <ResourcesSection />
+        <CTASection />
+      </Suspense>
     </>
   );
 }
@@ -163,6 +155,9 @@ export default function App() {
     }
     if (currentPath === '/career-guidance') {
       return <CareerGuidancePage />;
+    }
+    if (currentPath === '/careers') {
+      return <CareersPage />;
     }
     if (currentPath === '/about') {
       return <AboutPage />;

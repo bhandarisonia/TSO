@@ -6,6 +6,14 @@ import {
   Zap,
   FolderOpen,
 } from 'lucide-react';
+import {
+  RESOURCE_HUBS,
+  LEGACY_HUB_ALIASES,
+  TYPE_TO_HUB,
+  TYPE_TO_HUB_SLUG,
+  getHubConfig,
+  getResourceDetailHref,
+} from './resourceHubsData.js';
 
 export const HUB_ICON_MAP = {
   Newspaper,
@@ -16,147 +24,14 @@ export const HUB_ICON_MAP = {
   FolderOpen,
 };
 
-export const RESOURCE_HUBS = [
-  {
-    hubSlug: 'knowledge-hub',
-    resourceType: 'article',
-    title: 'Knowledge Hub',
-    shortLabel: 'Article',
-    description:
-      'Articles, insights and useful knowledge across technology, AI, digital marketing and creativity.',
-    href: '/resources/knowledge-hub',
-    icon: 'Newspaper',
-    categories: [
-      'Artificial Intelligence',
-      'Technology',
-      'Development',
-      'Digital Marketing',
-      'Design & Creativity',
-      'Computer Education',
-      'Languages',
-      'Career & Learning',
-    ],
-  },
-  {
-    hubSlug: 'learning-lab',
-    resourceType: 'tutorial',
-    title: 'Learning Lab',
-    shortLabel: 'Tutorial',
-    description:
-      'Practical tutorials, demonstrations and step-by-step learning experiences.',
-    href: '/resources/learning-lab',
-    icon: 'GraduationCap',
-    categories: [
-      'AI Tools',
-      'Website Development',
-      'Computer Education',
-      'Digital Marketing',
-      'Graphic Design',
-      'Video Editing',
-      'Language Learning',
-    ],
-  },
-  {
-    hubSlug: 'ai-discovery',
-    resourceType: 'ai-tool',
-    title: 'AI Discovery',
-    shortLabel: 'AI Tool',
-    description:
-      'Discover useful AI tools for writing, designing, coding, video creation and productivity.',
-    href: '/resources/ai-discovery',
-    icon: 'Bot',
-    categories: [
-      'AI Writing & Assistants',
-      'AI Image & Design',
-      'AI Video',
-      'AI Coding',
-      'AI Research',
-      'AI Productivity',
-    ],
-  },
-  {
-    hubSlug: 'skill-guides',
-    resourceType: 'guide',
-    title: 'Skill Guides',
-    shortLabel: 'Guide',
-    description:
-      'Downloadable learning guides, beginner roadmaps, cheat sheets and educational notes.',
-    href: '/resources/skill-guides',
-    icon: 'BookOpen',
-    categories: [
-      'Artificial Intelligence',
-      'Digital Marketing',
-      'Development',
-      'Computer Education',
-      'Languages',
-      'Career & Learning',
-    ],
-  },
-  {
-    hubSlug: 'digital-pulse',
-    resourceType: 'update',
-    title: 'Digital Pulse',
-    shortLabel: 'Update',
-    description:
-      'Explore emerging technologies, software updates and digital industry trends.',
-    href: '/resources/digital-pulse',
-    icon: 'Zap',
-    categories: [
-      'AI Developments',
-      'New Software',
-      'Digital Marketing Trends',
-      'Website Development',
-      'Creative Technology',
-      'Emerging Tools',
-    ],
-  },
-  {
-    hubSlug: 'practice-zone',
-    resourceType: 'practice',
-    title: 'Practice Zone',
-    shortLabel: 'Practice',
-    description:
-      'Exercises, worksheets, coding examples and practical learning materials.',
-    href: '/resources/practice-zone',
-    icon: 'FolderOpen',
-    categories: [
-      'Programming Exercises',
-      'Excel Worksheets',
-      'Computer Practice Sheets',
-      'English Grammar Exercises',
-      'Digital Marketing Checklists',
-      'Graphic Design Practice Tasks',
-    ],
-  },
-];
-
-export const LEGACY_HUB_ALIASES = {
-  blogs: 'knowledge-hub',
-  tutorials: 'learning-lab',
-  'ai-tools': 'ai-discovery',
-  'learning-guides': 'skill-guides',
-  'tech-updates': 'digital-pulse',
-  'learning-materials': 'practice-zone',
+export {
+  RESOURCE_HUBS,
+  LEGACY_HUB_ALIASES,
+  TYPE_TO_HUB,
+  TYPE_TO_HUB_SLUG,
+  getHubConfig,
+  getResourceDetailHref,
 };
-
-export const TYPE_TO_HUB = Object.fromEntries(
-  RESOURCE_HUBS.map((hub) => [hub.resourceType, hub])
-);
-
-export const TYPE_TO_HUB_SLUG = Object.fromEntries(
-  RESOURCE_HUBS.map((hub) => [hub.resourceType, hub.hubSlug])
-);
-
-export function getHubConfig(slug) {
-  const normalized = LEGACY_HUB_ALIASES[slug] || slug;
-  return RESOURCE_HUBS.find((h) => h.hubSlug === normalized) || null;
-}
-
-export function getResourceDetailHref(resource) {
-  if (!resource?.slug) return '/resources';
-  const hub = TYPE_TO_HUB[resource.resourceType] || RESOURCE_HUBS[0];
-  return `/resources/${hub.hubSlug}/${resource.slug}`;
-}
 
 export function formatResourceDate(dateValue) {
   if (!dateValue) return '';
@@ -210,11 +85,14 @@ export const SAMPLE_FALLBACK_RESOURCES = [
     slug: 'ai-tools-changing-work',
     title: 'How AI Tools Are Changing the Way We Work',
     description:
-      'An introduction to modern AI productivity workflows across writing, research, and coding.',
+      'An introduction to modern AI productivity workflows across writing, research, and coding from TSO (AI Tools Training in Greater Noida West & Noida).',
     content:
-      '## Sample Preview Content\nThis sample preview is shown because no published resources were found in the database yet.',
+      '## Sample Preview Content\nExplore practical generative AI workflows for writing, research, and automation. Visit our [AI Tools Training in Greater Noida West](/courses/ai-tools) program for hands-on mentor guidance.',
     resourceType: 'article',
     category: 'Artificial Intelligence',
+    focusKeyword: 'AI Tools Training in Greater Noida West',
+    secondaryKeyword: 'AI Tools Course in Noida',
+    tags: ['AI Tools Training in Greater Noida West', 'AI Tools Course in Noida'],
     author: 'TSO Editorial Team',
     readingTime: '5 min read',
     isFeatured: true,
@@ -226,9 +104,11 @@ export const SAMPLE_FALLBACK_RESOURCES = [
     slug: 'responsive-hero-grid-html-css',
     title: 'Build a Clean Responsive Hero & Feature Grid in HTML & CSS',
     description:
-      'Step-by-step introduction to semantic HTML and responsive CSS Grid layouts.',
+      'Step-by-step introduction to semantic HTML and responsive CSS Grid layouts for Web Development & Web Designing learners in Greater Noida West & Noida.',
     resourceType: 'tutorial',
     category: 'Website Development',
+    focusKeyword: 'Web Development Course in Greater Noida West',
+    secondaryKeyword: 'Web Designing Course in Noida',
     difficulty: 'Beginner',
     duration: '25 mins',
     tutorialFormat: 'Article',
@@ -247,9 +127,11 @@ export const SAMPLE_FALLBACK_RESOURCES = [
     slug: 'chatgpt',
     title: 'ChatGPT',
     description:
-      'Conversational AI assistant for drafting, summarization, coding help, and brainstorming.',
+      'Conversational AI assistant for drafting, summarization, coding help, and brainstorming covered in AI Tools Training in Greater Noida West & Noida.',
     resourceType: 'ai-tool',
     category: 'AI Writing & Assistants',
+    focusKeyword: 'AI Tools Training in Greater Noida West',
+    secondaryKeyword: 'AI Tools Course in Noida',
     externalUrl: 'https://chatgpt.com',
     features: ['Conversational drafting and summarization', 'Code explanation support'],
     useCases: ['Study notes', 'Writing workflows'],
@@ -261,9 +143,11 @@ export const SAMPLE_FALLBACK_RESOURCES = [
     slug: 'ai-tools-beginner-guide',
     title: 'AI Tools Beginner Guide',
     description:
-      'Starter reference covering structured prompting and everyday verification habits.',
+      'Starter reference covering structured prompting and verification habits by Talent Shaper’s Orbit (Greater Noida West & Noida).',
     resourceType: 'guide',
     category: 'Artificial Intelligence',
+    focusKeyword: 'AI Tools Training in Greater Noida West',
+    secondaryKeyword: 'AI Tools Course in Noida',
     fileType: 'PDF',
     isSample: true,
     publishedAt: '2026-11-15T12:00:00Z',
@@ -273,10 +157,12 @@ export const SAMPLE_FALLBACK_RESOURCES = [
     slug: 'structured-context-tool-use-ai-workflows',
     title: 'Why Structured Context Matters in Modern AI Workflows',
     description:
-      'How clean source context and verification improve reliability across team workflows.',
-    content: '## Sample Update\nSeed or publish Digital Pulse updates in MongoDB to display live entries.',
+      'How clean source context and verification improve reliability across workflows shared by TSO Training Institute in Greater Noida West & Noida.',
+    content: '## Sample Update\nExplore how structured context powers modern workflows alongside [IT & AI Training in Greater Noida West](/courses/ai-tools).',
     resourceType: 'update',
     category: 'AI Developments',
+    focusKeyword: 'AI Tools Training in Greater Noida West',
+    secondaryKeyword: 'AI Tools Course in Noida',
     readingTime: '3 min read',
     isSample: true,
     publishedAt: '2026-11-22T09:00:00Z',
@@ -286,9 +172,11 @@ export const SAMPLE_FALLBACK_RESOURCES = [
     slug: 'excel-sales-revenue-practice-worksheet',
     title: 'Excel Sales & Revenue Practice Worksheet',
     description:
-      'Practice revenue formulas and regional pivot summaries with a sample dataset.',
+      'Practice revenue formulas and pivot summaries with this worksheet from our Computer Institute in Greater Noida West & Basic Computer Course in Noida.',
     resourceType: 'practice',
     category: 'Excel Worksheets',
+    focusKeyword: 'Computer Classes in Greater Noida West',
+    secondaryKeyword: 'Basic Computer Course in Noida',
     difficulty: 'Beginner',
     duration: '30 mins',
     isSample: true,

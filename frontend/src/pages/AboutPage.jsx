@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   ArrowRight,
   Award,
@@ -21,6 +21,12 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useSeo } from '../hooks/useSeo';
+import {
+  ABOUT_PAGE_SEO,
+  ABOUT_INSTITUTE_FAQS,
+  CANONICAL_ORIGIN,
+  buildAboutPageSchema,
+} from '../data/seoData';
 import { TSO_CONTACT, getWhatsAppHref } from '../data/contactInfo';
 import { WhatsAppIcon } from '../components/common/FloatingContactButtons';
 
@@ -57,7 +63,7 @@ const learningFeatures = [
   {
     icon: Laptop,
     title: 'Online & Classroom Batches',
-    text: 'Attend live interactive online sessions from anywhere or learn in Greater Noida labs.',
+    text: 'Attend live interactive online coaching batches from anywhere in India or learn in Tech Zone 4, Greater Noida West labs.',
   },
   {
     icon: Download,
@@ -111,13 +117,11 @@ const learningAreas = [
 ];
 
 export default function AboutPage() {
+  const aboutSchema = useMemo(() => buildAboutPageSchema(CANONICAL_ORIGIN), []);
+
   useSeo({
-    title: "About Us | Computer Institute in Greater Noida West | Talent Shaper's Orbit",
-    description:
-      "Learn about Talent Shaper's Orbit (TSO) — a practical computer institute in Greater Noida West (Tech Zone 4) offering online and classroom training in AI, web development, marketing, design, and languages.",
-    keywords:
-      "About Talent Shaper's Orbit, Computer Institute in Greater Noida West, IT Training Tech Zone 4",
-    canonicalPath: '/about',
+    ...ABOUT_PAGE_SEO,
+    structuredData: aboutSchema,
   });
 
   return (
@@ -138,16 +142,19 @@ export default function AboutPage() {
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-teal-200 dark:border-[#14B8A6]/30 bg-teal-50/90 dark:bg-[#14B8A6]/10 text-[11px] font-bold tracking-[0.16em] uppercase text-[#0D9488] dark:text-[#14B8A6]">
             <Sparkles className="w-3.5 h-3.5 text-[#F97316]" />
-            <span>About Talent Shaper&apos;s Orbit</span>
+            <span>Training Institute in Greater Noida West &amp; Noida</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.12] text-[#101827] dark:text-white">
-            Learning That{' '}
-            <span className="text-[#F97316]">Moves You Forward.</span>
+            Computer Institute in{' '}
+            <span className="text-[#F97316]">Greater Noida West.</span>
           </h1>
 
           <p className="text-sm sm:text-base text-[#263244]/85 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-            Talent Shaper&apos;s Orbit (TSO) is a technology, creative, and global language learning institute in Greater Noida dedicated to building practical, career-ready skills.
+            Talent Shaper&apos;s Orbit (TSO) is an IT &amp; computer training institute in Greater Noida West (Tech Zone 4) serving Greater Noida West, Noida, and online coaching students across India in{' '}
+            <a href="/courses/english-language" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">Spoken English</a>,{' '}
+            <a href="/courses/software-development" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">Web Development</a>,{' '}
+            <a href="/courses/digital-marketing" className="font-semibold text-[#F97316] hover:underline">Digital Marketing</a>, AI Tools, and languages.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -159,8 +166,14 @@ export default function AboutPage() {
               <ArrowRight className="w-4 h-4 text-[#F97316] dark:text-white group-hover:translate-x-0.5 transition-transform" />
             </a>
             <a
-              href="/#lead-form"
+              href="/career-guidance"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/90 dark:bg-transparent border border-[#14B8A6] text-[#0D9488] dark:text-[#14B8A6] hover:bg-[#14B8A6] hover:text-white font-bold text-xs sm:text-sm transition-all"
+            >
+              Career Guidance
+            </a>
+            <a
+              href="/contact"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/90 dark:bg-[#151F32] border border-slate-200 dark:border-slate-700 text-[#101827] dark:text-white hover:border-[#F97316] font-bold text-xs sm:text-sm transition-all"
             >
               Book Free Demo
             </a>
@@ -250,7 +263,7 @@ export default function AboutPage() {
                   Skill Domains
                 </span>
                 <h2 className="mt-1.5 text-2xl sm:text-3xl font-black text-[#101827] dark:text-white">
-                  What We Teach
+                  Courses at Our Training Institute in Greater Noida West
                 </h2>
               </div>
               <a
@@ -275,9 +288,9 @@ export default function AboutPage() {
                       <Icon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-extrabold text-[#101827] dark:text-white group-hover:text-[#14B8A6] transition-colors truncate">
+                      <h3 className="text-sm font-extrabold text-[#101827] dark:text-white group-hover:text-[#14B8A6] transition-colors truncate">
                         {area.name}
-                      </p>
+                      </h3>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                         {area.meta}
                       </p>
@@ -287,6 +300,34 @@ export default function AboutPage() {
               })}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── Common Questions About TSO (AEO / GEO FAQ Section) ── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-12 space-y-6">
+        <div className="max-w-2xl">
+          <span className="text-xs font-extrabold uppercase tracking-widest text-[#14B8A6]">
+            Institute FAQs
+          </span>
+          <h2 className="mt-1.5 text-2xl sm:text-3xl font-black text-[#101827] dark:text-white">
+            Frequently Asked Questions About Talent Shaper&apos;s Orbit
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {ABOUT_INSTITUTE_FAQS.map((faq) => (
+            <div
+              key={faq.q}
+              className="rounded-2xl bg-white dark:bg-[#151F32] border border-slate-200/85 dark:border-slate-800 p-5 sm:p-6 space-y-2 shadow-xs"
+            >
+              <h3 className="text-sm sm:text-base font-extrabold text-[#101827] dark:text-white leading-snug">
+                {faq.q}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {faq.a}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 

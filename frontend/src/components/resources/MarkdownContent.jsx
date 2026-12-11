@@ -1,13 +1,50 @@
 import React from 'react';
 import { headingSlug } from '../../data/resourcesConfig';
 
-function renderInlineCode(text) {
-  const parts = String(text).split(/(`[^`]+`)/g);
+function isSafeHref(href = '') {
+  const trimmed = String(href || '').trim();
+  return trimmed.startsWith('/') || /^https?:\/\//i.test(trimmed);
+}
+
+function renderInlineSegments(text, keyPrefix = 'seg') {
+  const tokenRegex = /(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*)/g;
+  const parts = String(text || '').split(tokenRegex);
+
   return parts.map((part, idx) => {
+    const key = `${keyPrefix}-${idx}`;
+    if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
+      const splitIdx = part.indexOf('](');
+      const label = part.slice(1, splitIdx);
+      const href = part.slice(splitIdx + 2, -1);
+      if (isSafeHref(href)) {
+        const external = /^https?:\/\//i.test(href);
+        return (
+          <a
+            key={key}
+            href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            className="font-semibold text-[#0D9488] dark:text-[#14B8A6] underline decoration-[#14B8A6]/40 underline-offset-2 hover:text-[#FF6B1A] dark:hover:text-[#FF6B1A] transition-colors"
+          >
+            {label}
+          </a>
+        );
+      }
+      return label;
+    }
+
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={key} className="font-bold text-[#101827] dark:text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return (
         <code
-          key={idx}
+          key={key}
           className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#101827] dark:text-[#14B8A6] font-mono text-[0.88em]"
         >
           {part.slice(1, -1)}
@@ -40,6 +77,13 @@ export default function MarkdownContent({ content = '' }) {
       }
       i += 1;
       blocks.push({ type: 'code', content: codeLines.join('\n') });
+      continue;
+    }
+
+    if (line.startsWith('# ')) {
+      const text = line.slice(2).trim();
+      blocks.push({ type: 'h2', id: headingSlug(text), text });
+      i += 1;
       continue;
     }
 
@@ -84,7 +128,7 @@ export default function MarkdownContent({ content = '' }) {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !lines[i].trim().startsWith('##') &&
+      !lines[i].trim().startsWith('#') &&
       !lines[i].trim().startsWith('```') &&
       !lines[i].trim().startsWith('- ') &&
       !lines[i].trim().startsWith('* ') &&
@@ -126,7 +170,7 @@ export default function MarkdownContent({ content = '' }) {
             <ul key={idx} className="space-y-2 pl-5 list-disc marker:text-[#14B8A6]">
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="text-[15px] sm:text-base">
-                  {renderInlineCode(item)}
+                  {renderInlineSegments(item, `ul-${idx}-${itemIdx}`)}
                 </li>
               ))}
             </ul>
@@ -137,7 +181,7 @@ export default function MarkdownContent({ content = '' }) {
             <ol key={idx} className="space-y-2 pl-5 list-decimal marker:text-[#FF6B1A] marker:font-bold">
               {block.items.map((item, itemIdx) => (
                 <li key={itemIdx} className="text-[15px] sm:text-base">
-                  {renderInlineCode(item)}
+                  {renderInlineSegments(item, `ol-${idx}-${itemIdx}`)}
                 </li>
               ))}
             </ol>
@@ -155,7 +199,7 @@ export default function MarkdownContent({ content = '' }) {
         }
         return (
           <p key={idx} className="text-[15px] sm:text-base leading-7">
-            {renderInlineCode(block.text)}
+            {renderInlineSegments(block.text, `p-${idx}`)}
           </p>
         );
       })}
