@@ -5,7 +5,7 @@ export const TSO_CONTACT = {
   telHref: 'tel:+919560952733',
   whatsappDigits: '919560952733',
   email: 'tsogreaternoida@gmail.com',
-  address: 'Tech Zone 4, Greater Noida West, Uttar Pradesh, India',
+  address: 'Amrapali, Tech Zone 4, Greater Noida West, Uttar Pradesh, India',
   brandName: "Talent Shaper's Orbit",
 };
 

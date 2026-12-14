@@ -61,7 +61,7 @@ const leadSchema = new mongoose.Schema(
     },
     source: {
       type: String,
-      enum: ['lead-form', 'contact-page', 'career-guidance', 'course-detail', 'admin-manual'],
+      enum: ['lead-form', 'contact-page', 'career-guidance', 'course-detail', 'careers-page', 'admin-manual'],
       default: 'lead-form',
       index: true,
     },

@@ -11,6 +11,14 @@ const curriculumModuleSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const faqItemSchema = new mongoose.Schema(
+  {
+    q: { type: String, trim: true, default: '' },
+    a: { type: String, trim: true, default: '' },
+  },
+  { _id: false }
+);
+
 const courseSchema = new mongoose.Schema(
   {
     slug: {
@@ -63,7 +71,9 @@ const courseSchema = new mongoose.Schema(
     highlights: [{ type: String, trim: true }],
     tools: [{ type: String, trim: true }],
     curriculum: [curriculumModuleSchema],
+    whoIsThisFor: [{ type: String, trim: true }],
     careerOutcomes: [{ type: String, trim: true }],
+    faqs: [faqItemSchema],
     isActive: { type: Boolean, default: true, index: true },
     displayOrder: { type: Number, default: 0, index: true },
   },

@@ -17,6 +17,15 @@ import {
   listAdminCourses,
   updateAdminCourse,
 } from '../controllers/courseController.js';
+import {
+  createAdminCareerRole,
+  deleteAdminCareerApplication,
+  deleteAdminCareerRole,
+  listAdminCareerApplications,
+  listAdminCareerRoles,
+  updateAdminCareerApplication,
+  updateAdminCareerRole,
+} from '../controllers/careerController.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -40,5 +49,14 @@ router.get('/courses', listAdminCourses);
 router.post('/courses', createAdminCourse);
 router.patch('/courses/:id', updateAdminCourse);
 router.delete('/courses/:id', deleteAdminCourse);
+
+router.get('/careers/roles', listAdminCareerRoles);
+router.post('/careers/roles', createAdminCareerRole);
+router.patch('/careers/roles/:id', updateAdminCareerRole);
+router.delete('/careers/roles/:id', deleteAdminCareerRole);
+
+router.get('/careers/applications', listAdminCareerApplications);
+router.patch('/careers/applications/:id', updateAdminCareerApplication);
+router.delete('/careers/applications/:id', deleteAdminCareerApplication);
 
 export default router;

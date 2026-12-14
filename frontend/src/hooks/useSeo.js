@@ -60,7 +60,7 @@ export function useSeo({
   useLayoutEffect(() => {
     const baseTitle = "Talent Shaper's Orbit";
     const fullTitle = title
-      ? title.includes(baseTitle)
+      ? title.includes(baseTitle) || /\bTSO\b/.test(title)
         ? title
         : `${title} | ${baseTitle}`
       : baseTitle;

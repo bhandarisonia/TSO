@@ -181,6 +181,18 @@ const resourceSchema = new mongoose.Schema(
       default: 'draft',
       index: true,
     },
+    focusKeyword: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [140, 'Focus keyword cannot exceed 140 characters'],
+    },
+    secondaryKeyword: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [140, 'Secondary keyword cannot exceed 140 characters'],
+    },
     seoTitle: {
       type: String,
       default: '',
@@ -273,6 +285,7 @@ resourceSchema.index({
 
 resourceSchema.index({ status: 1, resourceType: 1, publishedAt: -1 });
 resourceSchema.index({ status: 1, isFeatured: 1, publishedAt: -1 });
+resourceSchema.index({ createdAt: -1 });
 
 export function slugify(text) {
   return String(text || '')

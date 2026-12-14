@@ -13,6 +13,8 @@ import resourceRoutes from './routes/resourceRoutes.js';
 import leadRoutes from './routes/leadRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
+import careerRoutes from './routes/careerRoutes.js';
+import { ensureDefaultCareerRoles } from './seed/defaultCareerRoles.js';
 import { getSitemapXml } from './controllers/sitemapController.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 
@@ -33,6 +35,8 @@ const DEFAULT_ORIGINS = [
   'http://127.0.0.1:5173',
   'http://localhost:5000',
   'http://127.0.0.1:5000',
+  'https://talentshapersorbit.com',
+  'https://www.talentshapersorbit.com',
   'https://talentshapersorbit.in',
   'https://www.talentshapersorbit.in',
 ];
@@ -89,6 +93,7 @@ app.get('/sitemap.xml', getSitemapXml);
 app.use('/api/resources', resourceRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/courses', courseRoutes);
+app.use('/api/careers', careerRoutes);
 
 // Admin API Routes
 app.use('/api/admin', adminRoutes);
@@ -108,6 +113,7 @@ app.use(errorHandler);
 
 async function startServer() {
   await connectDB();
+  await ensureDefaultCareerRoles();
   app.listen(PORT, () => {
     console.log(`TSO Backend API running at http://localhost:${PORT}`);
   });

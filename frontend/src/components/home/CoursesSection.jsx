@@ -104,7 +104,7 @@ export default function CoursesSection() {
               <span className="text-[#F97316]">Greater Noida West &amp; Noida.</span>
             </h2>
             <p className="text-xs sm:text-base text-slate-600 dark:text-slate-300">
-              Practical <a href="/about" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">computer institute in Greater Noida West</a> offering classroom &amp; online courses for Noida and Noida Extension learners.
+              Practical <a href="/about" className="font-semibold text-[#0D9488] dark:text-[#14B8A6] hover:underline">computer institute in Greater Noida West</a> offering classroom &amp; online courses for Noida and Noida Extension learners, including <a href="/digital-marketing-course-greater-noida" className="font-semibold text-[#F97316] hover:underline">Digital Marketing Coaching in Greater Noida</a>.
             </p>
           </div>
 

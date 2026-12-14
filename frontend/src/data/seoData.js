@@ -79,6 +79,72 @@ export const CONTACT_PAGE_SEO = {
   canonicalPath: '/contact',
 };
 
+export const DIGITAL_MARKETING_LANDING_SEO = {
+  focusKeyword: 'Best Coaching Institute for Digital Marketing in Greater Noida',
+  secondaryKeyword: 'Digital Marketing Institute in Greater Noida',
+  title: 'Best Digital Marketing Institute in Greater Noida | TSO',
+  description:
+    "Looking for the best digital marketing institute in Greater Noida? Join Talent Shaper's Orbit for practical training in SEO, Google Ads, Meta Ads, social media marketing and AI tools.",
+  keywords:
+    'Best Coaching Institute for Digital Marketing in Greater Noida, Digital Marketing Institute in Greater Noida, Digital Marketing Coaching in Greater Noida, Digital Marketing Classes in Greater Noida, Digital Marketing Course in Greater Noida, Digital Marketing Training Institute in Greater Noida West',
+  canonicalPath: '/digital-marketing-course-greater-noida',
+};
+
+export const DIGITAL_MARKETING_LANDING_FAQS = [
+  {
+    q: 'Why join Talent Shaper’s Orbit for digital marketing coaching in Greater Noida?',
+    a: 'TSO teaches digital marketing through small interactive batches, hands-on tool sessions (SEO, Google Ads, Meta Ads, GA4, WordPress, and AI marketing tools), downloadable checklists, and 2-day free live demo classes before you enroll.',
+  },
+  {
+    q: 'What does the Digital Marketing course syllabus cover at TSO?',
+    a: 'The 12-week program covers Digital Marketing Strategy & WordPress Foundations, Technical & Local SEO, Social Media Marketing, Content & Email Marketing, Google Ads & Meta Ads, Google Analytics 4 (GA4), and AI Tools for Digital Marketing.',
+  },
+  {
+    q: 'Where are offline Digital Marketing classes held in Greater Noida?',
+    a: 'Offline classroom sessions are conducted at our center at Amrapali, Tech Zone 4, Greater Noida West, Uttar Pradesh, serving Greater Noida, Greater Noida West, Noida Extension, and Noida learners alongside live online batches.',
+  },
+  {
+    q: 'How can I check Digital Marketing course fees and batch timings?',
+    a: 'We offer weekday and weekend schedules across 12 weeks. Contact our admissions desk at +91 9560952733 or request the fee structure and next demo batch dates using the enquiry form on this page.',
+  },
+  {
+    q: 'Does TSO guarantee job placement or offer free demo classes first?',
+    a: 'Every learner can attend 2 days of free live demo classes before admission. Our career support focuses on portfolio projects, resume reviews, and interview preparation; per TSO policy, we focus on practical skills rather than placement guarantees.',
+  },
+  {
+    q: 'Will I learn AI tools alongside SEO and Google Ads?',
+    a: 'Yes. The syllabus integrates practical generative AI workflows (ChatGPT, Gemini, Claude, Canva Magic Studio) for keyword brainstorming, ad copy variants, content calendars, and marketing analytics summaries.',
+  },
+];
+
+export const DIGITAL_MARKETING_BLOG_LINKS = [
+  {
+    title: 'How to Choose the Best Digital Marketing Institute in Greater Noida',
+    href: '/resources/knowledge-hub/choose-best-digital-marketing-institute-greater-noida',
+    typeLabel: 'Guide',
+  },
+  {
+    title: 'Digital Marketing Course Fees in Greater Noida: What Affects Cost',
+    href: '/resources/knowledge-hub/digital-marketing-course-fees-greater-noida',
+    typeLabel: 'Fees Guide',
+  },
+  {
+    title: 'Career Opportunities After Learning Digital Marketing',
+    href: '/resources/knowledge-hub/digital-marketing-career',
+    typeLabel: 'Career Article',
+  },
+  {
+    title: 'SEO vs Google Ads: Which Should Beginners Learn?',
+    href: '/resources/knowledge-hub/seo-vs-google-ads-for-beginners',
+    typeLabel: 'Comparison',
+  },
+  {
+    title: 'Why Students Should Learn AI-Powered Digital Marketing',
+    href: '/resources/knowledge-hub/ai-powered-digital-marketing-students',
+    typeLabel: 'AI & Marketing',
+  },
+];
+
 export const COURSE_SEO_BY_SLUG = {
   'ai-tools': {
     focusKeyword: 'AI Tools Training in Greater Noida West',
@@ -308,9 +374,29 @@ export const COURSE_RELATED_RESOURCES_BY_SLUG = {
   ],
   'digital-marketing': [
     {
-      title: "Beginner's Guide to Starting a Career in Digital Marketing",
+      title: 'How to Choose the Best Digital Marketing Institute in Greater Noida',
+      href: '/resources/knowledge-hub/choose-best-digital-marketing-institute-greater-noida',
+      typeLabel: 'Institute Guide',
+    },
+    {
+      title: 'Digital Marketing Course Fees in Greater Noida',
+      href: '/resources/knowledge-hub/digital-marketing-course-fees-greater-noida',
+      typeLabel: 'Fees Guide',
+    },
+    {
+      title: "Career Opportunities After Learning Digital Marketing",
       href: '/resources/knowledge-hub/digital-marketing-career',
+      typeLabel: 'Career Article',
+    },
+    {
+      title: 'SEO vs Google Ads: Which Should Beginners Learn?',
+      href: '/resources/knowledge-hub/seo-vs-google-ads-for-beginners',
       typeLabel: 'Blog Article',
+    },
+    {
+      title: 'Why Students Should Learn AI-Powered Digital Marketing',
+      href: '/resources/knowledge-hub/ai-powered-digital-marketing-students',
+      typeLabel: 'AI & Marketing',
     },
     {
       title: 'Step-by-Step On-Page SEO Audit for New Websites',
@@ -321,11 +407,6 @@ export const COURSE_RELATED_RESOURCES_BY_SLUG = {
       title: 'Digital Marketing Fundamentals (PDF Guide)',
       href: '/resources/skill-guides/digital-marketing-fundamentals',
       typeLabel: 'Skill Guide',
-    },
-    {
-      title: 'Digital Marketing Campaign Launch Checklist',
-      href: '/resources/practice-zone/digital-marketing-campaign-launch-checklist',
-      typeLabel: 'Practice Sheet',
     },
   ],
   'graphic-video-design': [
@@ -451,7 +532,7 @@ export function buildOrganizationNode(origin = CANONICAL_ORIGIN) {
     email: TSO_CONTACT.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Tech Zone 4',
+      streetAddress: 'Amrapali, Tech Zone 4',
       addressLocality: 'Greater Noida West',
       addressRegion: 'Uttar Pradesh',
       addressCountry: 'IN',
@@ -606,10 +687,10 @@ export function buildCourseSchema(course, seo, origin = CANONICAL_ORIGIN) {
       courseMode: 'onsite',
       location: {
         '@type': 'Place',
-        name: "Talent Shaper's Orbit — Tech Zone 4 Center",
+        name: "Talent Shaper's Orbit — Amrapali, Tech Zone 4 Center",
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Tech Zone 4',
+          streetAddress: 'Amrapali, Tech Zone 4',
           addressLocality: 'Greater Noida West',
           addressRegion: 'Uttar Pradesh',
           addressCountry: 'IN',
@@ -660,11 +741,84 @@ export function buildCourseSchema(course, seo, origin = CANONICAL_ORIGIN) {
   };
 }
 
+export function buildDigitalMarketingLandingSchema(origin = CANONICAL_ORIGIN, imagePath = '') {
+  const pageUrl = `${origin}${DIGITAL_MARKETING_LANDING_SEO.canonicalPath}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationNode(origin),
+      {
+        '@type': 'Course',
+        name: 'Digital Marketing Course in Greater Noida',
+        alternateName: [
+          'Best Coaching Institute for Digital Marketing in Greater Noida',
+          'Digital Marketing Institute in Greater Noida',
+          'Digital Marketing Coaching in Greater Noida',
+          'Digital Marketing Classes in Greater Noida',
+        ],
+        description: DIGITAL_MARKETING_LANDING_SEO.description,
+        url: pageUrl,
+        image: imagePath ? `${origin}${imagePath}` : `${origin}/tso-logo.jpg`,
+        provider: {
+          '@type': 'EducationalOrganization',
+          '@id': `${origin}/#organization`,
+          name: "Talent Shaper's Orbit",
+        },
+        educationalLevel: 'Beginner to Intermediate',
+        educationalCredentialAwarded: 'TSO Digital Marketing Specialist',
+        teaches: [
+          'Search Engine Optimization (SEO) and Local SEO',
+          'Google Ads and Meta Ads Performance Marketing',
+          'Social Media Marketing and Content Strategy',
+          'Email Marketing Automation and WordPress Essentials',
+          'Google Analytics 4 (GA4) Conversion Tracking',
+          'AI Tools for Digital Marketing Workflows',
+        ],
+        hasCourseInstance: [
+          {
+            '@type': 'CourseInstance',
+            courseMode: 'online',
+            courseSchedule: { '@type': 'Schedule', repeatFrequency: 'P1W' },
+          },
+          {
+            '@type': 'CourseInstance',
+            courseMode: 'onsite',
+            location: {
+              '@type': 'Place',
+              name: "Talent Shaper's Orbit — Amrapali, Tech Zone 4",
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: 'Amrapali, Tech Zone 4',
+                addressLocality: 'Greater Noida West',
+                addressRegion: 'Uttar Pradesh',
+                addressCountry: 'IN',
+              },
+            },
+          },
+        ],
+      },
+      buildBreadcrumbSchema(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Courses', path: '/courses' },
+          {
+            name: 'Digital Marketing Course in Greater Noida',
+            path: DIGITAL_MARKETING_LANDING_SEO.canonicalPath,
+          },
+        ],
+        origin
+      ),
+      buildFaqSchema(DIGITAL_MARKETING_LANDING_FAQS),
+    ],
+  };
+}
+
 export const RESOURCE_FOCUS_KEYWORD_PRESETS = [
   'Training Institute in Greater Noida West',
   'Spoken English Classes in Greater Noida West',
   'Computer Institute in Greater Noida West',
   'Computer Classes in Greater Noida West',
+  'Best Coaching Institute for Digital Marketing in Greater Noida',
   'Digital Marketing Course in Greater Noida West',
   'Web Development Course in Greater Noida West',
   'AI Tools Training in Greater Noida West',
@@ -782,11 +936,11 @@ const RESOURCE_TOPIC_TRACKS = [
     courseTitle: 'Basic Computer Course',
   },
   {
-    patterns: ['digital marketing', 'marketing', 'seo', 'ads', 'analytics', 'campaign'],
-    focusKeyword: 'Digital Marketing Course in Greater Noida West',
-    secondaryKeyword: 'Digital Marketing Institute in Noida',
-    courseHref: '/courses/digital-marketing',
-    courseTitle: 'Digital Marketing Course',
+    patterns: ['digital marketing', 'marketing', 'seo', 'google ads', 'meta ads', 'analytics', 'campaign'],
+    focusKeyword: 'Best Coaching Institute for Digital Marketing in Greater Noida',
+    secondaryKeyword: 'Digital Marketing Institute in Greater Noida',
+    courseHref: '/digital-marketing-course-greater-noida',
+    courseTitle: 'Digital Marketing Coaching in Greater Noida',
   },
   {
     patterns: ['web', 'html', 'css', 'javascript', 'react', 'node', 'full-stack', 'development', 'programming'],

@@ -12,6 +12,7 @@ const footerLinks = [
       { label: 'Home', href: '/' },
       { label: 'About Us', href: '/about' },
       { label: 'Courses', href: '/courses' },
+      { label: 'Digital Marketing', href: '/digital-marketing-course-greater-noida' },
       { label: 'Career Guidance', href: '/career-guidance' },
       { label: 'Careers', href: '/careers' },
       { label: 'Contact Us', href: '/contact' },

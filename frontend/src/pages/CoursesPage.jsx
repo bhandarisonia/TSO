@@ -81,7 +81,7 @@ export default function CoursesPage() {
               Explore mentor-led courses in Greater Noida West &amp; Noida across{' '}
               <a href="/courses/ai-tools" className="text-[#14B8A6] hover:underline font-semibold">AI Tools</a>,{' '}
               <a href="/courses/software-development" className="text-[#14B8A6] hover:underline font-semibold">Web Development</a>,{' '}
-              <a href="/courses/digital-marketing" className="text-[#F97316] hover:underline font-semibold">Digital Marketing</a>,{' '}
+              <a href="/digital-marketing-course-greater-noida" className="text-[#F97316] hover:underline font-semibold">Digital Marketing Coaching in Greater Noida</a>,{' '}
               <a href="/courses/basic-computer" className="text-[#14B8A6] hover:underline font-semibold">Computer Classes</a>, Creative Design, and{' '}
               <a href="/courses/english-language" className="text-[#F97316] hover:underline font-semibold">Spoken English</a>, French &amp; German.
             </p>

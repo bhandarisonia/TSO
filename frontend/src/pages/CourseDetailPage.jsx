@@ -260,6 +260,18 @@ export default function CourseDetailPage({ slug }) {
                 </a>
                 .
               </p>
+              {course.slug === 'digital-marketing' && (
+                <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+                  Looking for our dedicated Greater Noida syllabus, projects, and FAQ guide? Visit{' '}
+                  <a
+                    href="/digital-marketing-course-greater-noida"
+                    className="font-semibold text-[#F97316] hover:underline"
+                  >
+                    Best Coaching Institute for Digital Marketing in Greater Noida
+                  </a>
+                  .
+                </p>
+              )}
 
               {/* What You'll Learn */}
               {highlights.length > 0 && (

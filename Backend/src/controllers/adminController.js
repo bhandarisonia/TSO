@@ -1,9 +1,24 @@
 import Lead, { LEAD_STATUSES } from '../models/Lead.js';
 import Resource, { RESOURCE_TYPES, slugify } from '../models/Resource.js';
+import CareerRole from '../models/CareerRole.js';
+import CareerApplication from '../models/CareerApplication.js';
 import { createAdminToken, verifyAdminCredentials } from '../utils/adminAuth.js';
 
 function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normalizeTagsInput(rawTags) {
+  if (Array.isArray(rawTags)) {
+    return rawTags.map((t) => String(t || '').trim()).filter(Boolean);
+  }
+  if (typeof rawTags === 'string') {
+    return rawTags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+  }
+  return [];
 }
 
 export async function adminLogin(req, res, next) {
@@ -59,6 +74,9 @@ export async function getAdminOverview(req, res, next) {
       totalResources,
       publishedResources,
       draftResources,
+      activeCareerRoles,
+      totalCareerApplications,
+      newCareerApplications,
       recentLeads,
     ] = await Promise.all([
       Lead.countDocuments(),
@@ -68,6 +86,9 @@ export async function getAdminOverview(req, res, next) {
       Resource.countDocuments(),
       Resource.countDocuments({ status: 'published' }),
       Resource.countDocuments({ status: 'draft' }),
+      CareerRole.countDocuments({ isActive: true }),
+      CareerApplication.countDocuments(),
+      CareerApplication.countDocuments({ status: 'new' }),
       Lead.find().sort({ createdAt: -1 }).limit(5).lean(),
     ]);
 
@@ -81,6 +102,9 @@ export async function getAdminOverview(req, res, next) {
         totalResources,
         publishedResources,
         draftResources,
+        activeCareerRoles,
+        totalCareerApplications,
+        newCareerApplications,
       },
       recentLeads,
     });
@@ -169,10 +193,29 @@ export async function listAdminResources(req, res, next) {
     }
     if (q && String(q).trim()) {
       const regex = new RegExp(escapeRegex(String(q).trim()), 'i');
-      query.$or = [{ title: regex }, { category: regex }, { description: regex }];
+      query.$or = [
+        { title: regex },
+        { category: regex },
+        { description: regex },
+        { focusKeyword: regex },
+        { tags: regex },
+      ];
     }
 
-    const items = await Resource.find(query).sort({ createdAt: -1 }).limit(150);
+    const rawItems = await Resource.find(query)
+      .select('-steps -features -useCases')
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .lean();
+    const items = rawItems.map((item) => {
+      if (item.featuredImage && item.thumbnail === item.featuredImage) {
+        item.thumbnail = '';
+      }
+      if (item.featuredImage && item.logoUrl === item.featuredImage && item.resourceType !== 'ai-tool') {
+        item.logoUrl = '';
+      }
+      return item;
+    });
     return res.json({ success: true, items, total: items.length });
   } catch (err) {
     return next(err);
@@ -194,6 +237,11 @@ export async function createAdminResource(req, res, next) {
       resourceType: body.resourceType || 'article',
       category: String(body.category || 'Technology').trim(),
       author: String(body.author || 'TSO Editorial Team').trim(),
+      tags: normalizeTagsInput(body.tags),
+      focusKeyword: String(body.focusKeyword || '').trim(),
+      secondaryKeyword: String(body.secondaryKeyword || '').trim(),
+      seoTitle: String(body.seoTitle || '').trim(),
+      seoDescription: String(body.seoDescription || '').trim(),
       readingTime: String(body.readingTime || '').trim(),
       duration: String(body.duration || '').trim(),
       difficulty: body.difficulty || '',
@@ -246,6 +294,24 @@ export async function updateAdminResource(req, res, next) {
     }
     if (body.content !== undefined) {
       resource.content = String(body.content).trim();
+    }
+    if (body.tags !== undefined) {
+      resource.tags = normalizeTagsInput(body.tags);
+    }
+    if (body.focusKeyword !== undefined) {
+      resource.focusKeyword = String(body.focusKeyword).trim();
+    }
+    if (body.secondaryKeyword !== undefined) {
+      resource.secondaryKeyword = String(body.secondaryKeyword).trim();
+    }
+    if (body.seoTitle !== undefined) {
+      resource.seoTitle = String(body.seoTitle).trim();
+    }
+    if (body.seoDescription !== undefined) {
+      resource.seoDescription = String(body.seoDescription).trim();
+    }
+    if (body.readingTime !== undefined) {
+      resource.readingTime = String(body.readingTime).trim();
     }
     if (body.externalUrl !== undefined) {
       resource.externalUrl = String(body.externalUrl).trim();

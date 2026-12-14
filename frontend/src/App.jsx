@@ -20,6 +20,7 @@ const CoursesPage = lazy(() => import('./pages/CoursesPage'));
 const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage'));
 const CareerGuidancePage = lazy(() => import('./pages/CareerGuidancePage'));
 const CareersPage = lazy(() => import('./pages/CareersPage'));
+const DigitalMarketingLandingPage = lazy(() => import('./pages/DigitalMarketingLandingPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
@@ -145,6 +146,9 @@ export default function App() {
   const renderPage = () => {
     if (currentPath === '/' || currentPath === '/index.html') {
       return <HomePage />;
+    }
+    if (currentPath === '/digital-marketing-course-greater-noida') {
+      return <DigitalMarketingLandingPage />;
     }
     if (currentPath === '/courses') {
       return <CoursesPage />;

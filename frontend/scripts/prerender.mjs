@@ -13,6 +13,9 @@ import {
   CAREERS_PAGE_SEO,
   ABOUT_PAGE_SEO,
   CONTACT_PAGE_SEO,
+  DIGITAL_MARKETING_LANDING_SEO,
+  DIGITAL_MARKETING_LANDING_FAQS,
+  DIGITAL_MARKETING_BLOG_LINKS,
   ABOUT_INSTITUTE_FAQS,
   CONTACT_FAQS,
   getCourseSeo,
@@ -23,6 +26,7 @@ import {
   buildContactPageSchema,
   buildCoursesCatalogSchema,
   buildCourseSchema,
+  buildDigitalMarketingLandingSchema,
   buildBreadcrumbSchema,
 } from '../src/data/seoData.js';
 
@@ -47,7 +51,9 @@ function safeJson(obj) {
 function fullTitle(rawTitle) {
   const baseTitle = "Talent Shaper's Orbit";
   if (!rawTitle) return baseTitle;
-  return rawTitle.includes(baseTitle) ? rawTitle : `${rawTitle} | ${baseTitle}`;
+  return rawTitle.includes(baseTitle) || /\bTSO\b/.test(rawTitle)
+    ? rawTitle
+    : `${rawTitle} | ${baseTitle}`;
 }
 
 function getPrerenderStyles() {
@@ -189,7 +195,7 @@ function renderHomeBody() {
       <li><a href="/courses/german-language">German Classes in Greater Noida West</a> (German Language Course in Noida — Goethe A1–B2)</li>
     </ul>
     <h2>Free Blogs, Tutorials &amp; Study Guides</h2>
-    <p>Explore practical guides and worksheets at our <a href="/resources">TSO Knowledge Hub</a> or book your <a href="/contact">2-day free demo class</a>.</p>
+    <p>Looking for our dedicated Greater Noida Digital Marketing guide? Visit <a href="/digital-marketing-course-greater-noida">Best Coaching Institute for Digital Marketing in Greater Noida</a>, explore guides at our <a href="/resources">TSO Knowledge Hub</a>, or book your <a href="/contact">2-day free demo class</a>.</p>
   `;
 }
 
@@ -215,7 +221,7 @@ function renderCoursesCatalogBody() {
   const catalogCourses = rawCoursesCatalog.filter((c) => c.slug !== 'language');
   return `
     <h1>IT &amp; Skill Courses in Greater Noida West</h1>
-    <p>${esc(COURSES_PAGE_SEO.description)}</p>
+    <p>${esc(COURSES_PAGE_SEO.description)} Explore our dedicated <a href="/digital-marketing-course-greater-noida">Digital Marketing Coaching in Greater Noida</a> landing page.</p>
     ${catalogCourses
       .map(
         (c) => `
@@ -330,6 +336,41 @@ function renderResourcesLandingBody() {
           `<li><h3><a href="${esc(hub.href)}">${esc(hub.title)}</a></h3><p>${esc(hub.description)}</p></li>`
       ).join('\n      ')}
     </ul>
+  `;
+}
+
+function renderDigitalMarketingLandingBody() {
+  return `
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> &gt; <a href="/courses">Courses</a> &gt; <span>Digital Marketing Course in Greater Noida</span></nav>
+    <h1>Best Coaching Institute for Digital Marketing in Greater Noida</h1>
+    <p>${esc(DIGITAL_MARKETING_LANDING_SEO.description)}</p>
+    <h2>Digital Marketing Coaching in Greater Noida &amp; Greater Noida West</h2>
+    <p>Located at ${esc(TSO_CONTACT.address)}, Talent Shaper's Orbit (TSO) is a practical Digital Marketing Institute in Greater Noida &amp; Greater Noida West offering small-batch mentorship, 2-day free live demo classes, and portfolio projects.</p>
+    <h2>Why Choose TSO for Digital Marketing Training?</h2>
+    <ul>
+      <li><h3>Small-Batch Practical Mentorship</h3><p>Learn directly with TSO Digital Marketing faculty in interactive tool labs.</p></li>
+      <li><h3>2-Day Free Live Demo Before Admission</h3><p>Evaluate teaching quality and syllabus clarity before enrolling.</p></li>
+      <li><h3>Portfolio Assignments &amp; Tool Practice</h3><p>Build SEO audits, content calendars, WordPress pages, and campaign simulations.</p></li>
+      <li><h3>Study Guides &amp; Honest Career Prep</h3><p>Downloadable checklists, interview prep, and transparent guidance with zero fake job guarantees.</p></li>
+    </ul>
+    <h2>Digital Marketing Course Syllabus in Greater Noida</h2>
+    <ul>
+      <li><h3>Search Engine Optimization (SEO)</h3><p>Keyword research, on-page &amp; technical SEO, Search Console, and Local SEO (Google Business Profile) for Greater Noida businesses.</p></li>
+      <li><h3>Google Ads and Meta Ads</h3><p>Google Search &amp; Display setup, Meta Ads Manager audience targeting, pixel basics, and campaign optimization.</p></li>
+      <li><h3>Social Media Marketing</h3><p>Instagram, LinkedIn, and YouTube growth calendars, reels hooks, and brand positioning.</p></li>
+      <li><h3>Content Marketing and Email Marketing</h3><p>Landing page copywriting, lead magnets, Mailchimp lists, and nurturing sequences.</p></li>
+      <li><h3>Google Analytics and WordPress</h3><p>WordPress landing page setup, GA4 conversion tracking, and UTM analytics reporting.</p></li>
+      <li><h3>AI Tools for Digital Marketing</h3><p>Practical workflows with ChatGPT, Gemini, Claude, and Canva Magic Studio for research and creative testing.</p></li>
+    </ul>
+    <h2>Course Duration, Fees &amp; Online / Offline Classes</h2>
+    <p>The 12-week program runs across weekday and weekend batches both offline at ${esc(TSO_CONTACT.address)} and live online. Call <a href="${esc(TSO_CONTACT.telHref)}">${esc(TSO_CONTACT.phoneDisplay)}</a> or email <a href="mailto:${esc(TSO_CONTACT.email)}">${esc(TSO_CONTACT.email)}</a> for current fee details and demo batch dates.</p>
+    <h2>Digital Marketing Guides &amp; Career Articles</h2>
+    <ul>
+      ${DIGITAL_MARKETING_BLOG_LINKS.map((g) => `<li><a href="${esc(g.href)}">${esc(g.title)}</a> (${esc(g.typeLabel)})</li>`).join('\n      ')}
+    </ul>
+    <h2>Frequently Asked Questions</h2>
+    ${DIGITAL_MARKETING_LANDING_FAQS.map((f) => `<div><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('\n    ')}
+    <p><a href="/contact">Request 2-Day Free Demo &amp; Syllabus</a> | <a href="/courses">Explore All Courses</a></p>
   `;
 }
 
@@ -515,6 +556,14 @@ function main() {
       },
       bodyHtml:
         "<h1>Website &amp; Program Terms</h1><p>Prospective learners may attend two live demo classes—online or in Tech Zone 4, Greater Noida West classroom labs—before enrolling.</p>",
+    },
+    {
+      path: '/digital-marketing-course-greater-noida',
+      title: DIGITAL_MARKETING_LANDING_SEO.title,
+      description: DIGITAL_MARKETING_LANDING_SEO.description,
+      keywords: DIGITAL_MARKETING_LANDING_SEO.keywords,
+      structuredData: buildDigitalMarketingLandingSchema(CANONICAL_ORIGIN),
+      bodyHtml: renderDigitalMarketingLandingBody(),
     },
   ];
 

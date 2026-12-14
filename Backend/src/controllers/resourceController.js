@@ -29,6 +29,8 @@ function buildSearchFilter(keyword) {
       { description: regex },
       { category: regex },
       { tags: regex },
+      { focusKeyword: regex },
+      { secondaryKeyword: regex },
       { content: regex },
       { author: regex },
     ],
